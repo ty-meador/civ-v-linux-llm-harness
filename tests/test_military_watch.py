@@ -628,6 +628,15 @@ class VictoriesAllowedTests(unittest.TestCase):
                            {"comparable": False}, None, [], limit=8, include_rules=include_rules)
         return out
 
+    def test_a_scenarios_own_status_line_is_in_every_briefing_and_a_stock_game_has_none(self):
+        line = ["Destroy 3 more civilizations. 61 turns remaining."]
+        for include_rules in (True, False):
+            out, _snap = build({**self.TS, "scenario": line}, {}, [], [], {"event_seq": 1, "threats": [], "camps": []},
+                               {"comparable": False}, None, [], limit=8, include_rules=include_rules)
+            self.assertEqual(out["scenario"]["status"], line)
+            self.assertIn("word for word", out["scenario"]["note"])
+        self.assertNotIn("scenario", self.briefing({}))
+
     def test_an_older_rule_set_is_said_with_the_rules_and_brave_new_world_is_not(self):
         base_game = {"rules": "the base game", "without": ["espionage", "religion", "trade_routes"]}
         out = self.briefing({"rule_set": base_game})

@@ -182,5 +182,72 @@ class RuleSetTests(unittest.TestCase):
         """)
 
 
+class ScenarioStatusTests(unittest.TestCase):
+    """A scenario's own line at the top of the screen is read off the screen, word for word (scenario.lua)."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    SCREEN = """
+    local controls = {}
+    local function control(text, hidden)
+      return { GetText = function() return text end, IsHidden = function() return hidden or false end }
+    end
+    function put(path, text, hidden) controls[path] = control(text, hidden) end
+    ContextPtr = { LookUpControl = function(_, path) return controls[path] end }
+    added = { { File = 'TurnsRemaining.xml' } }
+    Modding = { GetActivatedModEntryPoints = function(kind)
+      assert(kind == 'InGameUIAddin')
+      local i = 0
+      return function() i = i + 1; return added[i] end
+    end }
+    """
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+        self.run_lua(self.SCREEN)
+
+    def test_the_line_is_the_labels_words_with_the_markup_gone(self):
+        self.run_lua("""
+        put('/InGame/TurnsRemaining', '')
+        put('/InGame/TurnsRemaining/TurnsRemainingLabel', '[COLOR_POSITIVE_TEXT]61[ENDCOLOR] turns remaining. Destroy 3 more civilizations.')
+        local r = H.scenario_status(0)
+        assert(r.ok and #r.status == 1, H.json(r))
+        assert(r.status[1] == '61 turns remaining. Destroy 3 more civilizations.', r.status[1])
+        """)
+
+    def test_each_scenarios_label_is_found_under_the_screen_its_mod_added(self):
+        self.run_lua("""
+        added = { { File = 'CivsAlive.xml' } }
+        put('/InGame/CivsAlive', '')
+        put('/InGame/CivsAlive/CivsAliveLabel', 'Civilizations to destroy: 5. Turns: 100.')
+        assert(H.scenario_status(0).status[1] == 'Civilizations to destroy: 5. Turns: 100.')
+        """)
+
+    def test_a_label_a_scenario_only_hangs_a_button_on_is_no_line(self):
+        self.run_lua("""
+        put('/InGame/TurnsRemaining', '')
+        put('/InGame/TurnsRemaining/TurnsRemainingLabel', '')
+        local r = H.scenario_status(0)
+        assert(r.ok == false and r.err:find('shows no status line now', 1, true), H.json(r))
+        """)
+
+    def test_a_hidden_screen_is_not_read_and_a_stock_game_is_said_to_be_no_scenario(self):
+        self.run_lua("""
+        put('/InGame/TurnsRemaining', '', true)
+        put('/InGame/TurnsRemaining/TurnsRemainingLabel', 'stale words of a game that is over')
+        assert(H.scenario_status(0).ok == false, 'the scenario hides its screen when the game is over')
+        added = {}
+        local r = H.scenario_status(0)
+        assert(r.ok == false and r.err:find('this game is no scenario', 1, true), H.json(r))
+        """)
+
+    def test_the_line_is_the_active_players_and_is_read_only_on_this_seats_turn(self):
+        self.run_lua("""
+        put('/InGame/TurnsRemaining', '')
+        put('/InGame/TurnsRemaining/TurnsRemainingLabel', 'the line of the seat whose turn it is')
+        local r = H.scenario_status(1)
+        assert(r.ok == false and r.err:find('whose turn it is', 1, true), H.json(r))
+        """)
+
+
 if __name__ == "__main__":
     unittest.main()

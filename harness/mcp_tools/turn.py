@@ -34,7 +34,8 @@ def turn_status() -> str:
     it. `alerts` are facts about my own empire that block nothing: low happiness or an unhappy tier, a strategic
     resource in deficit; `happiness` rides on every status. `expiring_deals` (within 3 turns) and
     `expiring_friendships` (within 5) list what is about to lapse; `wars` lists every war I am in with the
-    Negotiate Peace gate (`peace.ok`: make_peace can be asked now). While a leader screen is up
+    Negotiate Peace gate (`peace.ok`: make_peace can be asked now). `scenario`, in one of the game's scenarios
+    only: the scenario's own status line on the screen, word for word. While a leader screen is up
     (leader_greeting_pending / discussion_pending) the engine freezes blocking_name and todo: discussion()
     reads it, dismiss_discussion() closes a plain greeting. From the main menu it reports {"ingame": false,
     "screen": ...}: load_latest / load_save get back into a game. Every key in detail: how_to_play("turn_status")."""

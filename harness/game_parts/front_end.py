@@ -212,7 +212,12 @@ class FrontEndMixin:
         picks = f"g_CurrentDifficulty = GameInfo.HandicapInfos[{lua_str(handicap)}].ID\n"
         if side is not None:
             picks += f"SetPlayerIndex({int(side)})\n"
-        self.c.exec(screen["state"], picks + start_button, check=False, timeout=120)
+        # Shipped in pieces and compiled on the screen: the tuner cuts a command off at about 2000 bytes, and a
+        # Start button can be longer (Paradise Found's is 2406: cut off, it never ran, and the wait below sat out
+        # its ten minutes at the setup screen, live 2026-11-29).
+        source = self.ship_string(screen["state"], picks + start_button)
+        self.c.exec(screen["state"], f"local start, err = loadstring({source}, 'scenario_start'); {source} = nil; "
+                                     f"if not start then error(err, 0) end; start()", check=False, timeout=120)
         self.wait_ingame(600)
         self._dismiss_load_screen()
         self.detect_seat()

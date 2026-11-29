@@ -31,12 +31,57 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
   its unused slots), so the built-in AI cannot play a seat of it; a manifest is now refused for a missing
   observer slot only when the save is one the built-in AI is to play (`benchmark_save.describe`,
   `for_the_built_in_ai`), which no scenario's is.
-- **Nine of the twelve scenarios cannot be played through the harness, and are not hosted** (live 2026-11-28).
-  A scenario's mod names the expansion it needs and blocks every other: six run on the base game, three on Gods
-  & Kings, three on Brave New World. In Rise of the Mongols (the base game) the scenario started and the
-  runner's read failed on `Game.GetNumActiveLeagues`, the briefing on `Player:GetFaith`, and the read of the
-  units after it took the game down. `benchmark_scenario.py` refuses those nine and says why. 49 of the 73
-  sides wait on a runtime that reads a game without Brave New World.
+- **The harness in a game on an older rule set: the base game and Gods & Kings** (GitLab #218, #200; the user,
+  2026-11-29: "I accept your recommendation"; runtime v350 to v352). A scenario's mod names the rule set it runs
+  on and blocks the others: six of the game's twelve scenarios are base-game games and three are Gods & Kings
+  games. The runtime was written in Brave New World games and failed there: in Rise of the Mongols the briefing
+  failed on `Player:GetFaith`, and the read of a Worker's actions took the game process down.
+  - **One place knows the rule set and what each lacks**: `harness/lua/runtime/rules.lua`. It asks the game which
+    rule set it is played by (`ContentManager.IsActive` for each expansion) and says which system came with which
+    (religion, espionage, embassies, pledges and tribute, Great Admirals with Gods & Kings; trade routes, Great
+    Works, tourism, archaeology, ideologies, the World Congress with Brave New World). A read made of many parts
+    asks `has(system)` and leaves the part out: a human sees no faith in such a game, and a zero would say there
+    is faith and none of it. A system's own reads and orders are listed there (`ENTRIES_OF`) and answer "this game
+    has no religion (faith, pantheons, religions): it is played by the rules of the base game, and that came with
+    Gods & Kings". The briefing that carries the rules names an older rule set and the systems it is without
+    (`rule_set`). No tool was added; the nine stand.
+  - **The crash is found.** `Plot:GetYieldWithBuild(build, yield)` asked for a fifth and sixth yield in a game
+    that has four (food, production, gold, science) reads past the game's array, and the process dies. Every loop
+    over the yields now takes them from the game's own table (`yields()`). `Plot:CalculateYield(5)` did not crash
+    and answered a number that is no yield; a nil yield constant read as the first yield, so a city's "faith from
+    terrain" was its food. Culture and faith by terrain are read only where the game has the yield, and a
+    purchase with faith is refused before any call.
+  - **Read by the rule set's own numbers.** `Deal:GetNextItem` gives six values before Brave New World and eight in
+    it (the game's own `tradelogic.lua`); read as eight, the giver was nil and both halves of an exchange of open
+    borders came "from" the other side (`next_deal_item`). The captured-city popup numbers its fields by rule set
+    (each game's `puppetcitypopup.lua`): in an older game a liberation was never offered and the player's id
+    stood under another name (`city_capture_fields`). A city's hit points are a define in the base game
+    (`city_max_hit_points`); a major's original capital is told without the call Brave New World has; only Venice
+    may not annex, and a player has a call for it only in Brave New World (`may_not_annex`).
+  - **A scenario's own status line** (`scenario.lua`, runtime v352). All twelve scenarios keep a line of their own
+    on the screen: the turns that are left and what the scenario's victory still asks. It is read off the screen,
+    word for word, and rides on every turn status and briefing as `scenario` (in a scenario only). The harness
+    computes nothing of a scenario's rules.
+  - **Measured again, per object.** The count of 2026-11-28 compared no city method (its reference save had no
+    city) and lost one chunk of forty names to the tuner's command limit. Of the calls the runtime makes, the base
+    game lacks 178 methods and 23 functions of `Game`, Gods & Kings 93 and 12; 14 and 5 enum constants, 9 and 6
+    database tables. Gods & Kings has six yields and 100 / 200 hit points, the base game four and 10 / 25.
+  - **`scripts/read_sweep.py`** runs every read of the nine tools in the loaded game, on the game's own units,
+    cities and civilizations, and sorts the replies: an answer, a refusal a player can act on, a Lua error, or a
+    key that names a system the game's rule set does not have. Each row is logged before it is sent, so the last
+    line names the read that took a game down. Rise of the Mongols: 47 answer, 18 refuse, none fails (before:
+    36, 9, 16, and the process down). Fall of Rome: 57, 14, none. Eleven turns were played through the tools in
+    the first (a deal accepted on the way) and six in the second.
+  - **The nine scenarios are hosted** (`scripts/benchmark_scenario.py`, `PLAYABLE_RULES`), with their texts. A
+    scenario's Start button is shipped to the game in pieces: Paradise Found's is 2406 bytes, the tuner cut the
+    command off at about 2000, the button never ran and the command sat out ten minutes at the setup screen. The
+    runner's own read says 0 delegates and 0 tourism where a game has no World Congress and no tourism.
+  - **Not done:** the screens three scenarios add beyond the line (Wonder Status and the Oracle's question in
+    Wonders of the Ancient World, Victory Status in Empires of the Smoky Skies, the Victory Progress screen four
+    scenarios replace); the Culture victory of the older rule sets (social policies, the Utopia Project) in
+    `victory_progress`; the diplomatic vote before Brave New World, a popup, which none of the twelve scenarios
+    reaches. Many places still rely on a call's absence being caught where they stand: the sweep found none that
+    fails, and they are not all rewritten to ask `has`.
 - **The report: a benchmark ranked in two groups has two tables** (GitLab #202; the user, 2026-11-28: "Two
   lists"). Venice's runs that won and its runs that did not are ranked apart, and `benchmark_report.py` now
   prints them apart: a table of each, a player's line being of its runs of that group. Which benchmarks these

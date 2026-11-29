@@ -683,6 +683,8 @@ def war_warnings(ts: dict) -> list[dict]:
     return out
 
 
+SCENARIO_NOTE = ("the scenario's own status line on the screen, word for word: what its victory still asks of this seat "
+                 "and the turns that are left")
 RULE_SET_NOTE = ("this game is played by a rule set older than Brave New World: the systems under `without` do not "
                  "exist in it, no read mentions them, and a read or an order of one of them is refused")
 VICTORY_PROGRESS_NOTE = (
@@ -774,6 +776,10 @@ def build(ts: dict, summary: dict, cities: list, units: list, board: dict, basel
         out["changes"] = changes
     empire = {k: summary.get(k) for k in EMPIRE_KEYS + EMPIRE_EXTRA if summary.get(k) is not None}
     out["empire"] = empire
+    if isinstance(ts.get("scenario"), list) and ts["scenario"]:
+        # v352: a scenario's own line at the top of the screen (status.scenario), every briefing: it is the
+        # scenario's whole account of how the game stands.
+        out["scenario"] = {"status": ts["scenario"], "note": SCENARIO_NOTE}
     cr = city_rows(cities)
     out["cities"] = {"total": len(cities), **_cap(cr, limit, "state(what='cities') for every city, state(what='city', id, view='screen') for one")}
     by_type: dict[str, int] = {}

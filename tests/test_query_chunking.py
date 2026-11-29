@@ -180,5 +180,33 @@ class InlineBudgetTest(unittest.TestCase):
             self.assertLess(size, 8000, f"{name}'s inline Lua body is {size} bytes")
 
 
+class StartScenarioTest(unittest.TestCase):
+    """A scenario's Start button is run from its body, read out of the game's file (Game.start_scenario). Live
+    2026-11-29: Paradise Found's is 2406 bytes, the tuner cut the command off, the button never ran and the wait for
+    the game sat out its ten minutes at the setup screen."""
+
+    def setUp(self):
+        try:
+            import lupa
+        except ImportError:
+            self.skipTest("lupa not installed (uv run --with lupa)")
+        lua = lupa.LuaRuntime()
+        lua.execute("loadstring = load")
+        lua.execute("GameInfo = { HandicapInfos = { HANDICAP_KING = { ID = 5 } } }; function SetPlayerIndex(i) picked = i end")
+        self.g = Game.__new__(Game)
+        self.g.c = LuaClient(lua)
+        self.g.wait_ingame = lambda _seconds: None
+        self.g._dismiss_load_screen = lambda: None
+        self.g.detect_seat = lambda: None
+
+    def test_a_start_button_longer_than_a_tuner_command_runs_whole(self):
+        body = "\n".join(f"ran = (ran or 0) + {i}" for i in range(1, 201)) + "\nstarted_at = g_CurrentDifficulty"
+        self.assertGreater(len(body.encode("utf-8")), TunerClient.COMMAND_MAX)
+        self.g.start_scenario({"state": 7}, body, side=2, handicap="HANDICAP_KING")
+        values = self.g.c.lua.globals()
+        self.assertEqual((values.ran, values.picked, values.started_at), (20100, 2, 5))
+        self.assertTrue(all(len(s.encode("utf-8")) <= Game.command_budget() for s in self.g.c.sent))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -690,6 +690,10 @@ function H.turn_state(pid)
     -- v346: what wins a game that only Domination wins, and the capitals not in my hands (victory.lua)
     local oko, only = pcall(H.only_victory, pid)
     if oko and type(only) == "table" then t.only_victory = only end
+    -- v352: a scenario's own line at the top of the screen, word for word (scenario.lua): what its victory still
+    -- asks and the turns that are left. No key in a game that is no scenario.
+    local oks, scenario = pcall(H.scenario_status, pid)
+    if oks and type(scenario) == "table" and scenario.ok then t.scenario = scenario.status end
   end
   if t.game_over then
     -- GitLab #92 (live Assyria t273, after the Science Victory): the status kept ENDTURN_BLOCKING_LEAGUE_CALL_FOR_

@@ -77,6 +77,7 @@ MANIFEST: tuple[str, ...] = (
     "movement.lua",           # move_unit / move_refusal, standing moves, unit missions, automate and build checks
     "turn.lua",               # popups, blockers, todo, turn_state, expiring deals, notification log, net players
     "victory.lua",            # culture overview, spaceship status
+    "scenario.lua",           # a scenario's own status line, read off the screen
     "reference.lua",          # the rule book: static database reads
     "briefing.lua",           # briefing board
     "military.lua",           # status.military: the Soldiers row, armies in sight near my cities, cities under threat
@@ -104,6 +105,7 @@ SEAT_FREE: tuple[str, ...] = (
     "reference",         # the rule book
     "blocking_name", "blocking_hint", "modal_flags", "hand_off_up",   # UI-state probes of the active screen
     "game_facts",        # turn, game over, the active player: what the screen shows anyone
+    "rule_set_facts",    # the rule set the game is played by and the systems it is without (rules.lua)
     "human_seats",       # which seats the engine runs as humans (seat detection)
     "info_types",        # the Type column of a GameInfo table
     "resolution_decision",

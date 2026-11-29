@@ -161,7 +161,7 @@ GAME_API = {
     "DirectionTypes", "DomainTypes", "EndTurnBlockingTypes", "Events", "FaithPurchaseTypes", "FromUIDiploEventTypes",
     "Game", "GameDefines", "GameInfo", "GameInfoActions", "GameInfoTypes", "GameMessageTypes", "GameOptionTypes",
     "GameplayGameStateTypes", "InfluenceLevelTrend", "InfluenceLevelTypes", "Locale", "MajorCivApproachTypes", "Map",
-    "MinorCivPersonalityTypes", "MinorCivQuestTypes", "MinorCivTraitTypes", "MissionTypes", "Network",
+    "MinorCivPersonalityTypes", "MinorCivQuestTypes", "MinorCivTraitTypes", "MissionTypes", "Modding", "Network",
     "NotificationTypes", "OrderTypes", "Players", "PreGame", "PublicOpinionTypes", "ReligionTypes",
     "ResourceUsageTypes", "TaskTypes", "Teams", "ToGridFromHex", "TradeableItems", "UI", "UIManager", "YieldTypes",
 }
