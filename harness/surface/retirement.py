@@ -237,6 +237,8 @@ RETIRED: dict[str, Row] = {
     "scenario_status": state("screen", "scenario"),
     "scenario_question_options": question(),
     "answer_scenario_question": answer(FromArg("choice")),
+    "diplo_vote_options": question(),
+    "cast_diplo_vote": answer(FromArg("player_id")),
     "culture_overview": state("screen", "culture"),
     "propose_friendship": order("civ", "friendship", player_id="id"),
     "accept_friendship": answer("accept_friendship", player_id="id"),

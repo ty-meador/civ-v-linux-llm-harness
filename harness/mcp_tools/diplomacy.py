@@ -373,6 +373,26 @@ def answer_scenario_question(choice: str) -> str:
 
 @retired
 @guarded
+def diplo_vote_options() -> str:
+    """The United Nations vote of a game on rules older than Brave New World (the Diplomatic victory there: a
+    vote for one civilization, called every so many turns once the United Nations stands). `options`: the
+    civilizations the vote screen lists, each with its `player_id` (your own only in a base-game game);
+    `pending`: whether the game asks for your vote now, which holds the turn's end until it is cast;
+    `votes_needed_to_win`. `answers` are the votes that can be cast. A Brave New World game votes in the World
+    Congress and refuses this read."""
+    return J(core.game().diplo_vote_options())
+
+
+@retired
+@guarded
+def cast_diplo_vote(player_id: int) -> str:
+    """Cast my United Nations vote for the civilization `player_id` (from diplo_vote_options), as the vote
+    screen's button sends it. Only while the game asks for the vote."""
+    return J(core.game().cast_diplo_vote(player_id))
+
+
+@retired
+@guarded
 def spaceship_status() -> str:
     """Science-victory progress: whether the Apollo Program is done, for each spaceship part how many are needed,
     already in the ship, built but not yet delivered to the capital, and which tech unlocks it; plus met rivals

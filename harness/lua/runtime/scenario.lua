@@ -10,13 +10,17 @@
 -- (live 2026-11-29: every path under /InGame answered nil), and it is read where it lives, in its own Lua state
 -- (harness/game_parts/reads.py). The runtime only says which states those are.
 
--- The Lua states of the screens the active mods add to the game, as the tuner names them: each screen's file,
--- as the game resolved it, without its extension. Empty in a game with no such mod.
+-- The Lua states of the screens the active mods add to the game, as the tuner names them. InGame.lua loads each
+-- from its file as the game resolved it, without the extension, and the state is named by what follows the last
+-- forward slash of that path: the whole of `Assets\dlc\dlc_01\Scenarios\mongol scenario\civsalive`, and
+-- `turnsremaining` for the New World Deluxe, whose mod names the file `UI/TurnsRemaining.xml` (live 2026-11-29).
+-- Empty in a game with no such mod.
 function H.scenario_screens()
   local states = {}
   for entry in Modding.GetActivatedModEntryPoints("InGameUIAddin") do
     local file = Modding.GetEvaluatedFilePath(entry.ModID, entry.Version, entry.File).EvaluatedPath
-    states[#states + 1] = (file:gsub("%.%a+$", ""))
+    local loaded_as = file:gsub("%.%a+$", "")
+    states[#states + 1] = loaded_as:match("([^/]*)$")
   end
   return states
 end

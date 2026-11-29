@@ -489,6 +489,21 @@ game waits on for nothing; it shows as `scenario_question` on the turn status, `
 the Renaissance, Fall of Rome, Empires of the Smoky Skies and the New World Deluxe replace with their own (a
 scenario's points are the game's score, which the civilizations' rows carry).
 
+**The United Nations vote.** Into the Renaissance keeps the Diplomatic victory on and moves the United Nations to
+Philosophy, and before Brave New World that victory is a vote for one civilization which holds the turn's end
+until it is cast. `question()` lists the civilizations the vote screen lists and `answer(choice=<player id>)`
+casts the vote. It is written from the game's own vote screen and was seen on one raised by hand (the
+civilizations listed, a vote cast, the screen closed); no game has reached a vote of its own through the harness
+yet.
+
+**A tour of the twelve (2026-11-29).** One kept save of each scenario was loaded, read by every read of the nine
+tools and played three turns with the plainest choices (`logs/boards/scratch/scenario_tour.sh`, not checked in).
+After the fixes it brought, every one reads with no failed read and no key naming a system its rule set lacks,
+and each shows its own line: "Major Civs to Destroy: 5 / Turns Left: 100" (Rise of the Mongols), "Policies until
+Victory (You): 18 / (Tahiti): 18" (Paradise Found), "Turns Left: 70 / Control of London: England / Shire Courts
+built: 0/6" (1066), "Turns Left: 100 / Must Hold Cities Until 1600" (Korea), "0 of 0 Titles" (Smoky Skies), the
+turns left alone in the others; Wonders of the Ancient World keeps none and has its Wonder Status screen.
+
 Three of the twelve do not fit "a goal or points" as they stand, and the user settled each (2026-11-26). Korea,
 a goal and points both, is scored on its points: its score already holds 5000 for whoever has Seoul and Beijing.
 The first New World, a race to 1000 points, is scored by the turn count, as a goal: a win is the 1000 reached,

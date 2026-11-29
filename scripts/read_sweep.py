@@ -55,6 +55,9 @@ SYSTEM_WORDS = {
     "ideology": ("ideolog", "tenet", "public_opinion"),
     "world_congress": ("league", "congress", "delegate", "resolution"),
 }
+# Keys that carry such a word and name no such system: a plot on a road between two of a player's cities is "a
+# trade route" in the game's own words in every rule set (Plot:IsTradeRoute), long before caravans.
+NOT_A_SYSTEM = frozenset({"trade_route"})
 MAJORS_READ = 2      # civilizations whose three views are read
 UNITS_PER_TYPE = 1   # one unit of each type is enough: the reads differ by type, not by unit
 
@@ -112,7 +115,7 @@ def mentions(value, words: tuple[str, ...], path: str = "") -> list[str]:
             here = f"{path}.{key}"
             if key == "rule_set":
                 continue
-            if any(word in str(key).lower() for word in words):
+            if key not in NOT_A_SYSTEM and any(word in str(key).lower() for word in words):
                 found.append(here)
             found += mentions(inner, words, here)
     elif isinstance(value, list):

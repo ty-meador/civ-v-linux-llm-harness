@@ -63,6 +63,7 @@ MANIFEST: tuple[str, ...] = (
     "city_states.lua",        # quests, gifts, influence actions, tile-improvement gifts, tribute
     "trade_routes.lua",       # route options, yields, paths, establishment and plunder
     "league.lua",             # World Congress: proposals, votes, projects
+    "united_nations.lua",     # the United Nations vote of the rule sets before Brave New World
     "overviews.lua",          # victory progress, global relations, wonders, intrigue, demographics, great works
     "espionage.lua",          # spies, potential and catch modifiers, coups
     "research.lua",           # tech tree, tech unlocks, research choice

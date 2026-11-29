@@ -164,7 +164,9 @@ function H.city_religions(c)
       rows[#rows + 1] = { religion = rel.Type, name = H.L(Game.GetReligionName(rel.ID)), followers = n,
         majority = rel.ID == majority, pressure_raw = raw,
         pressure_per_turn = math.floor(raw / GameDefines.RELIGION_MISSIONARY_PRESSURE_MULTIPLIER),
-        trade_routes = routes or c:GetNumTradeRoutesAddingPressure(rel.ID), holy_city = c:IsHolyCityForReligion(rel.ID) }
+        -- pressure carried along trade routes is Brave New World's: Gods & Kings has religion and no such routes
+        trade_routes = has("trade_routes") and (routes or c:GetNumTradeRoutesAddingPressure(rel.ID)) or nil,
+        holy_city = c:IsHolyCityForReligion(rel.ID) }
     end
   end
   return rows

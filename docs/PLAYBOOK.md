@@ -334,7 +334,9 @@ of the Ancient World (what still locks each Wonder for you, and the rival furthe
 consultation of the Oracle lasts), Victory Status in Empires of the Smoky Skies (the five Titles). When a
 scenario asks a question on a dialog of its own (the Oracle: should this Great Person consult it?) the status
 names it as `scenario_question`: `question()` reads it, `answer(choice="yes")` or `answer(choice="no")` answers,
-and nothing waits on it. A scenario
+and nothing waits on it. In a game on rules older than Brave New World the Diplomatic victory is a vote in the
+United Nations for one civilization: when it is held the turn's end waits on it (`ENDTURN_BLOCKING_DIPLO_VOTE`),
+`question()` lists the civilizations you may vote for and `answer(choice=<player id>)` casts your vote. A scenario
 may run on a rule set older than Brave New World (the base game or Gods & Kings); the briefing that carries
 `civ_rules` then names it as `rule_set`: `rules`, and `without`, the systems this game does not have (religion,
 espionage, trade routes, tourism, the World Congress, ...). No read mentions a system the game is without, and

@@ -32,6 +32,13 @@ def goody_hut_answers(r: dict) -> list[dict]:
     return [act("choose_goody_hut", goody=o["goody"]) for o in _options(r) if isinstance(o, dict) and o.get("goody")]
 
 
+def diplo_vote_answers(r: dict) -> list[dict]:
+    """The civilizations the United Nations vote can be cast for, while the game asks for the vote."""
+    if not r.get("pending"):
+        return []
+    return [act("cast_diplo_vote", player_id=o["player_id"]) for o in _options(r) if isinstance(o, dict) and "player_id" in o]
+
+
 def maya_answers(r: dict) -> list[dict]:
     """The Long Count's choices still open (a type chosen earlier in the cycle is listed but not offered)."""
     if not r.get("count"):

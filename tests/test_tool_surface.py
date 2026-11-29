@@ -71,8 +71,8 @@ class EveryRowDispatchesTests(unittest.TestCase):
                 self.assertIn(old, {"players", "known_world", "set_avoid_growth", "set_auto_specialists",
                                     "swap_great_works", "set_swappable_great_work", "unlock_policy_branch"}, (old, target))
         self.assertEqual(skipped, {n for n, r in R.RETIRED.items() if r.tool in ("answer", "question")})
-        # 148 old names: 11 questions and 14 answers dispatch on the gate, 7 share a row whose default is another name
-        self.assertGreaterEqual(len(reached), 148 - 11 - 14 - 7)
+        # 150 old names: 12 questions and 15 answers dispatch on the gate, 7 share a row whose default is another name
+        self.assertGreaterEqual(len(reached), 150 - 12 - 15 - 7)
         # the shared rows are reached when the arguments say which
         self.assertEqual(D.resolve("order", {"to": "city", "action": "governor"}, {"id": 1, "avoid": True}).tool, "set_avoid_growth")
         self.assertEqual(D.resolve("order", {"to": "city", "action": "governor"}, {"id": 1, "automatic": True}).tool, "set_auto_specialists")
@@ -161,7 +161,8 @@ class AnswerTests(unittest.TestCase):
                 "BUTTONPOPUP_FOUND_RELIGION": ("found_religion", "religion"), "BUTTONPOPUP_ENHANCE_RELIGION": ("enhance_religion", "religion"),
                 "BUTTONPOPUP_CHOOSE_GOODY_HUT_REWARD": ("choose_goody_hut", "goody"), "BUTTONPOPUP_CITY_CAPTURED": ("choose_city_capture", "choice"),
                 "BUTTONPOPUP_CHOOSE_FAITH_GREAT_PERSON": ("choose_faith_great_person", "unit"),
-                "BUTTONPOPUP_CHOOSE_ARCHAEOLOGY": ("choose_archaeology", "choice"), "BUTTONPOPUP_CHOOSE_MAYA_BONUS": ("choose_maya_bonus", "unit")}
+                "BUTTONPOPUP_CHOOSE_ARCHAEOLOGY": ("choose_archaeology", "choice"), "BUTTONPOPUP_CHOOSE_MAYA_BONUS": ("choose_maya_bonus", "unit"),
+                "BUTTONPOPUP_DIPLO_VOTE": ("cast_diplo_vote", "player_id")}   # the vote before Brave New World (#218)
         extra = {"set_production": {"id": 3}, "choose_promotion": {"id": 5}, "found_religion": {"beliefs": ["B1", "B2"], "city_x": 1, "city_y": 2},
                  "enhance_religion": {"belief4": "B4", "belief5": "B5", "city_x": 1, "city_y": 2}, "choose_archaeology": {"x": 4, "y": 9}}
         for popup in G.POPUP_RESOLUTIONS:
@@ -202,7 +203,8 @@ class AnswerTests(unittest.TestCase):
                 "ENDTURN_BLOCKING_STEAL_TECH": ("steal_tech", "tech", {"player_id": 2}),
                 "ENDTURN_BLOCKING_FREE_ITEMS": ("choose_free_great_person", "unit", {}),
                 "ENDTURN_BLOCKING_FAITH_GREAT_PERSON": ("choose_faith_great_person", "unit", {}),
-                "ENDTURN_BLOCKING_CHOOSE_ARCHAEOLOGY": ("choose_archaeology", "choice", {"x": 4, "y": 9})}
+                "ENDTURN_BLOCKING_CHOOSE_ARCHAEOLOGY": ("choose_archaeology", "choice", {"x": 4, "y": 9}),
+                "ENDTURN_BLOCKING_DIPLO_VOTE": ("cast_diplo_vote", "player_id", {})}   # the vote before Brave New World (#218)
         self.assertEqual(set(want), set(G.BLOCKER_QUESTIONS))
         for blocker, (old, arg, extra) in want.items():
             r = D.resolve("answer", {"choice": "CHOICE_X"}, extra, None, blocker)
@@ -346,7 +348,7 @@ class ThroughTheServerTests(unittest.TestCase):
 
     def test_the_nine_are_registered_beside_the_old_catalog(self):
         self.assertEqual([t.name for t in survey.new_tools()], ["reference", *[t for t in V.TOOLS if t != "reference"]])
-        self.assertEqual(len(survey.tools()), 148)   # the 145 of #44 and the three of a scenario's own screens (#218)
+        self.assertEqual(len(survey.tools()), 150)   # the 145 of #44 and the five of the older rule sets' games (#218)
 
     def test_a_merged_family_answers_byte_for_byte(self):
         old, new, old2, new2, old3, new3 = self.run_tools([

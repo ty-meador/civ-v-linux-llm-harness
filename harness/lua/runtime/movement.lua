@@ -607,6 +607,9 @@ function H.hold_unit(u, mission, pid)
   local other = (want == "MISSION_FORTIFY" or want == "MISSION_ALERT") and "MISSION_SLEEP" or "MISSION_FORTIFY"
   local r2 = H.unit_mission(id, other, -1, -1, nil, pid)
   if type(r2) == "table" and r2.ok then return { ok = true, mission = other, swapped_from = want } end
+  -- the base game's hold for a unit standing in a city with no garrison, which takes neither of the two
+  local r3 = H.unit_mission(id, "MISSION_GARRISON", -1, -1, nil, pid)
+  if type(r3) == "table" and r3.ok then return { ok = true, mission = "MISSION_GARRISON", swapped_from = want } end
   return { ok = false, mission = want, err = type(r) == "table" and r.err or "the hold was refused" }
 end
 

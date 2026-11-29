@@ -48,6 +48,8 @@ POPUP_RESOLUTIONS: dict[str, dict[str, Any]] = {
                                               "read_first": "faith_great_person_options"},
     "BUTTONPOPUP_CHOOSE_ARCHAEOLOGY": {"clear_with": "choose_archaeology", "read_first": "archaeology_options"},
     "BUTTONPOPUP_CHOOSE_MAYA_BONUS": {"clear_with": "choose_maya_bonus", "read_first": "maya_options"},
+    # the United Nations vote of the rule sets before Brave New World (GitLab #218)
+    "BUTTONPOPUP_DIPLO_VOTE": {"clear_with": "cast_diplo_vote", "read_first": "diplo_vote_options"},
 }
 GENERIC_POPUP = {"clear_with": "answer_popup", "read_first": "generic_popup"}
 
@@ -63,6 +65,7 @@ BLOCKER_QUESTIONS: dict[str, dict[str, str]] = {
     "ENDTURN_BLOCKING_FAITH_GREAT_PERSON": {"clear_with": "choose_faith_great_person",
                                             "read_first": "faith_great_person_options"},
     "ENDTURN_BLOCKING_CHOOSE_ARCHAEOLOGY": {"clear_with": "choose_archaeology", "read_first": "archaeology_options"},
+    "ENDTURN_BLOCKING_DIPLO_VOTE": {"clear_with": "cast_diplo_vote", "read_first": "diplo_vote_options"},
 }
 
 
@@ -113,7 +116,7 @@ def screenless_question(ts: dict | None) -> str | None:
 BLOCKER_CHOICE: dict[str, list[str]] = {
     "choose_maya_bonus": ["unit"], "steal_tech": ["tech", "player_id"], "choose_free_great_person": ["unit"],
     "choose_faith_great_person": ["unit"], "choose_archaeology": ["choice", "x", "y"],
-    "answer_scenario_question": ["choice"],
+    "answer_scenario_question": ["choice"], "cast_diplo_vote": ["player_id"],
 }
 
 
@@ -151,7 +154,7 @@ POPUP_CHOICE_ARGS: dict[str, str] = {
     "BUTTONPOPUP_ENHANCE_RELIGION": "religion, belief4, belief5, city_x, city_y",
     "BUTTONPOPUP_CHOOSE_GOODY_HUT_REWARD": "goody", "BUTTONPOPUP_CITY_CAPTURED": "choice",
     "BUTTONPOPUP_CHOOSE_FAITH_GREAT_PERSON": "unit", "BUTTONPOPUP_CHOOSE_ARCHAEOLOGY": "choice, x, y",
-    "BUTTONPOPUP_CHOOSE_MAYA_BONUS": "unit",
+    "BUTTONPOPUP_CHOOSE_MAYA_BONUS": "unit", "BUTTONPOPUP_DIPLO_VOTE": "player_id",
 }
 
 

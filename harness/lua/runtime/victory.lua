@@ -408,11 +408,12 @@ function H.victory_progress(pid)
   if allowed("VICTORY_DIPLOMATIC") then
     pcall(function()
       local needed = Game.GetVotesNeededForDiploVictory()
-      out.needs.delegates = needed
       if not has("world_congress") then
+        out.needs.votes = needed
         out.needs.diplomatic = needed .. " votes in a United Nations vote; there is none before the United Nations is built"
         return
       end
+      out.needs.delegates = needed
       local league = Game.GetNumActiveLeagues() > 0 and Game.GetActiveLeague() or nil
       local united_nations = league ~= nil and Game.IsUnitedNationsActive()
       if league then

@@ -14,13 +14,15 @@ from harness.surface import audit, retirement, survey, vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = {"reference": (2, 0), "turn": (11, 4), "batch": (2, 0), "notebook": (11, 0), "units": (24, 7),
-            "cities": (22, 3), "policies": (21, 7), "diplomacy": (39, 12), "trade": (13, 3), "front_end": (3, 0),
-            "total": (148, 36)}   # 35 zero-argument reads at #44; league_status took `detail` for #117; then the three
-#                                   added since the baseline, for a scenario's own screens and its own question (#218):
-#                                   scenario_status, scenario_question_options, answer_scenario_question
+            "cities": (22, 3), "policies": (21, 7), "diplomacy": (41, 13), "trade": (13, 3), "front_end": (3, 0),
+            "total": (150, 37)}   # 35 zero-argument reads at #44; league_status took `detail` for #117; then the five
+#                                   added since the baseline, for the games of the older rule sets (#218): a
+#                                   scenario's own screens and question (scenario_status, scenario_question_options,
+#                                   answer_scenario_question) and the United Nations vote (diplo_vote_options,
+#                                   cast_diplo_vote)
 TOOLS = BASELINE["total"][0]
-SHAPE_COUNTS = (18, 14, 6, 4, 9, 6, 14, 10)   # since #218 the first shape has a scenario's question and its answer, the second its screens
-REPLACES = {"turn": 8, "state": 47, "order": 48, "question": 11, "answer": 14, "notebook": 11, "batch": 2,
+SHAPE_COUNTS = (20, 14, 6, 4, 9, 6, 14, 10)   # since #218 the first shape has a scenario's question, the United Nations vote and their answers, the second a scenario's screens
+REPLACES = {"turn": 8, "state": 47, "order": 48, "question": 12, "answer": 15, "notebook": 11, "batch": 2,
             "session": 5, "reference": 2}   # #59 counts known_world under state; #50's table sends it to turn
 
 
@@ -132,7 +134,7 @@ class AuditTests(unittest.TestCase):
         # stage 1 (#45-#47): every reply that lists what can be done carries rows, made through harness/affordances/,
         # but the three that only inform: the runtime's todo list handed back as is, a city-state's bonus table, a price
         self.assertEqual({n for n, c in carries.items() if c != "rows"}, {"turn_status", "city_state_bonuses", "purchase_cost"})
-        self.assertEqual(len(carries), 33)   # the league joined the choice reads at t244 (#56); a scenario's question (#218)
+        self.assertEqual(len(carries), 34)   # the league joined the choice reads at t244 (#56); a scenario's question and the United Nations vote (#218)
 
     def test_rows_made_through_the_affordances_module_count_as_rows(self):
         makers = audit.row_makers()

@@ -127,6 +127,15 @@ function H.todo(pid)
       -- cannot fortify -- siege, mounted, armoured, naval units and civilians sleep instead).
       local hold = "MISSION_SLEEP"
       pcall(function() if u:IsFortifyable() then hold = "MISSION_FORTIFY" end end)
+      -- In the base game a unit standing in a city with no garrison can neither fortify, sleep nor skip: its
+      -- one hold is to garrison the city (live 2026-11-29, 1066: two Berserkers in their cities, MISSION_SKIP
+      -- "not currently legal", and the turn would not end).
+      pcall(function()
+        if not u:CanStartMission(MissionTypes[hold], -1, -1, false)
+           and u:CanStartMission(MissionTypes.MISSION_GARRISON, -1, -1, false) then
+          hold = "MISSION_GARRISON"
+        end
+      end)
       todo.units[#todo.units + 1] = { id = u:GetID(), type = ut and short(ut.Type) or u:GetUnitType(), x = u:GetX(), y = u:GetY(),
                                       moves = u:MovesLeft() / GameDefines.MOVE_DENOMINATOR, hold = hold }
     elseif not u:IsAutomated() and not u:IsDelayedDeath() and H.is_stalled_mission(u) then
@@ -287,7 +296,7 @@ end
 
 -- What a player new to this harness should do about each end-turn blocker: the tool to call.
 local BLOCKING_HINTS = {
-  ENDTURN_BLOCKING_UNITS = "every unit in todo.units still has moves: order(to='unit', action='move') / order(to='unit', action='mission') each of them (MISSION_SKIP for this turn, the row's `hold` -- MISSION_FORTIFY, or MISSION_SLEEP for a unit that cannot fortify -- to hold, MISSION_BUILD for a worker)",
+  ENDTURN_BLOCKING_UNITS = "every unit in todo.units still has moves: order(to='unit', action='move') / order(to='unit', action='mission') each of them (MISSION_SKIP for this turn, the row's `hold` -- MISSION_FORTIFY, MISSION_SLEEP for a unit that cannot fortify, or MISSION_GARRISON where a unit in a city can do neither -- to hold, MISSION_BUILD for a worker)",
   ENDTURN_BLOCKING_STACKED_UNITS = "two of my units share a tile: order(to='unit', action='move') one of them off it (skip/fortify does NOT clear this)",
   ENDTURN_BLOCKING_UNIT_NEEDS_ORDERS = "a unit needs an order: see todo.units; order(to='unit', action='move' / 'mission')",
   ENDTURN_BLOCKING_UNIT_PROMOTION = "a unit earned a promotion: state(what='unit', id, view='actions').promotions then order(to='unit', action='promote') (todo.promotions lists the unit ids)",
@@ -313,6 +322,10 @@ local BLOCKING_HINTS = {
   ENDTURN_BLOCKING_MAYA_LONG_COUNT = "use question() then answer(choice=<unit>) for the Long Count reward",
 }
 function H.blocking_hint(name)
+  if name == "ENDTURN_BLOCKING_DIPLO_VOTE" and not has("world_congress") then
+    -- before Brave New World this blocker is the United Nations vote for one civilization (united_nations.lua)
+    return "the United Nations vote is being held: question() lists the civilizations, answer(choice=<player id>) casts your vote"
+  end
   return BLOCKING_HINTS[name] or ("no dedicated action for " .. tostring(name) .. "; try turn(action='wait') (sweeps popups) and turn(action='status')")
 end
 

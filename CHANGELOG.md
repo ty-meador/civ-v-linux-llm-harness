@@ -88,11 +88,30 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     scenario's Start button is shipped to the game in pieces: Paradise Found's is 2406 bytes, the tuner cut the
     command off at about 2000, the button never ran and the command sat out ten minutes at the setup screen. The
     runner's own read says 0 delegates and 0 tourism where a game has no World Congress and no tourism.
+  - **The United Nations vote before Brave New World** (`united_nations.lua`, runtime v355). There the Diplomatic
+    victory is a vote for one civilization, asked with a popup and held by `ENDTURN_BLOCKING_DIPLO_VOTE` until it
+    is cast. Into the Renaissance meets it: the scenario moves the United Nations to Philosophy and keeps that
+    victory on (its manifest says so; an earlier line of this entry said no scenario reaches the vote, which was
+    wrong). The blocker's hint sent the player to the World Congress, which such a game does not have.
+    `question()` now lists the civilizations the vote screen lists, by the screen's own rule (met, alive, no
+    city-state; one's own only in the base game), and `answer(choice=<player id>)` casts the vote as the
+    screen's button sends it (`Network.SendDiploVote`); the result's screen is closed with the other
+    announcements. Seen live on a vote screen raised by hand in Fall of Rome: six civilizations listed, a vote
+    for oneself refused, a vote cast, the screen down and the gate gone. No game of the night reached a vote of
+    its own, so what the game does with the vote after that is not seen.
+  - **Found by a tour of one kept save of each of the twelve scenarios** (loaded, swept, three turns played). In
+    the base game a unit standing in a city with no garrison can neither skip, sleep nor fortify; its one hold
+    is to garrison the city. The to-do rows named MISSION_FORTIFY and in 1066 and Samurai Invasion of Korea the
+    turn would not end; a row's `hold` is now MISSION_GARRISON there, and a move's `then` hold falls back to it.
+    Into the Renaissance, a Gods & Kings game with religion and city-states, failed six reads: a city's religions
+    asked for the pressure trade routes carry, and a city-state's screen for the account of why a demand would be
+    met, both Brave New World's. The New World Deluxe had no status line: its mod keeps the screen in a folder
+    named with a forward slash, and the tuner names the state by what follows it. All twelve read with nothing
+    failing after these.
   - **Not done:** the Victory Progress screen four scenarios replace with their own (Into the Renaissance, Fall
     of Rome, Empires of the Smoky Skies, the New World Deluxe); the Culture victory of the older rule sets (social
-    policies, the Utopia Project) in `victory_progress`; the diplomatic vote before Brave New World, a popup,
-    which none of the twelve scenarios reaches. Many places still rely on a call's absence being caught where
-    they stand: the sweep found none that fails, and they are not all rewritten to ask `has`.
+    policies, the Utopia Project) in `victory_progress`. Many places still rely on a call's absence being caught
+    where they stand: the sweep found none that fails, and they are not all rewritten to ask `has`.
 - **The report: a benchmark ranked in two groups has two tables** (GitLab #202; the user, 2026-11-28: "Two
   lists"). Venice's runs that won and its runs that did not are ranked apart, and `benchmark_report.py` now
   prints them apart: a table of each, a player's line being of its runs of that group. Which benchmarks these

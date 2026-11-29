@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local info_type, short = H._ns.info_type, H._ns.short
+local has, info_type, short = H._ns.has, H._ns.info_type, H._ns.short
 
 -- The city-state screen's other buttons (citystatediplopopup.lua): pledge / revoke protection
 -- (Game.DoMinorPledgeProtection behind CanMajorStartProtection / CanMajorWithdrawProtection), tribute
@@ -156,16 +156,21 @@ function H.city_state_actions(minor_id, pid)
                   why_not = o:IsPeaceBlocked(Players[pid]:GetTeam()) and "it refuses peace with a warmonger for now" or nil }
     return out
   end
-  out.protecting = o:IsProtectedByMajor(pid)
-  if out.protecting then
-    out.revoke_pledge = { can = o:CanMajorWithdrawProtection(pid),
-                          turns_committed = math.max(0, o:GetTurnLastPledgedProtectionByMajor(pid) + 10 - Game.GetGameTurn()) }
-  else
-    out.pledge = { can = o:CanMajorStartProtection(pid) }
+  if has("city_state_dealings") then
+    out.protecting = o:IsProtectedByMajor(pid)
+    if out.protecting then
+      out.revoke_pledge = { can = o:CanMajorWithdrawProtection(pid),
+                            turns_committed = math.max(0, o:GetTurnLastPledgedProtectionByMajor(pid) + 10 - Game.GetGameTurn()) }
+    else
+      out.pledge = { can = o:CanMajorStartProtection(pid) }
+    end
+    -- the screen's account of why a demand would be met or refused came with Brave New World; Gods & Kings
+    -- says only whether it can be made
+    out.bully_gold = { can = o:CanMajorBullyGold(pid), gold = o:GetMinorCivBullyGoldAmount(pid),
+                       details = o.GetMajorBullyGoldDetails and o:GetMajorBullyGoldDetails(pid) or nil }
+    out.bully_unit = { can = o:CanMajorBullyUnit(pid), unit = "UNIT_WORKER",
+                       details = o.GetMajorBullyUnitDetails and o:GetMajorBullyUnitDetails(pid) or nil }
   end
-  out.bully_gold = { can = o:CanMajorBullyGold(pid), gold = o:GetMinorCivBullyGoldAmount(pid),
-                     details = o:GetMajorBullyGoldDetails(pid) }
-  out.bully_unit = { can = o:CanMajorBullyUnit(pid), unit = "UNIT_WORKER", details = o:GetMajorBullyUnitDetails(pid) }
   out.declare_war = { can = team:CanDeclareWar(o:GetTeam()) }
   pcall(function() out.gift_tile_improvement = H.gift_tile_improvement_status(minor_id, pid) end)
   -- GitLab #118 (Maya t196) / #107 (t88): the summary showed my influence but not who the ally is or the gap

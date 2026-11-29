@@ -32,7 +32,7 @@ from .decisions import (great_people_in, city_production, idle_spy, idle_trade_u
 from .objects import (city_rows, city_state_rows, league_rows, order_pause_rows, trade_catalog_rows,  # noqa: F401
                       unit_rows, with_object_rows)
 from .questions import (FRIENDSHIP_STATE, answered, archaeology_answers, city_capture_answers,  # noqa: F401
-                        discussion_answers, faith_great_person_answers, free_great_person_answers,
+                        diplo_vote_answers, discussion_answers, faith_great_person_answers, free_great_person_answers,
                         generic_popup_answers, goody_hut_answers, incoming_deal_answers, maya_answers,
                         steal_tech_answers)
 from .units import build_plot_calls, COMMAND_TOOLS, action_rows, annotate_unit, unit_actions  # noqa: F401

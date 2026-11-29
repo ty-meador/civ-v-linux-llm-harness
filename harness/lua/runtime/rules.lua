@@ -104,6 +104,12 @@ local function lump_gold_needs_friendship()
   return rule_set() == BRAVE_NEW_WORLD
 end
 
+-- Whether a player may vote for itself in the United Nations. The base game's vote screen lists the player's own
+-- civilization; from Gods & Kings on it does not (each game's own diplovotepopup.lua).
+local function may_vote_for_oneself()
+  return rule_set() == BASE_GAME
+end
+
 -- Whether a player may not annex a city. Only Venice may not, and Venice came with Brave New World: before it a
 -- player has no call that says so.
 local function may_not_annex(player)
@@ -180,6 +186,7 @@ H._ns.has = has
 H._ns.is_original_major_capital = is_original_major_capital
 H._ns.lump_gold_needs_friendship = lump_gold_needs_friendship
 H._ns.may_not_annex = may_not_annex
+H._ns.may_vote_for_oneself = may_vote_for_oneself
 H._ns.next_deal_item = next_deal_item
 H._ns.no_system = no_system
 H._ns.yields = yields

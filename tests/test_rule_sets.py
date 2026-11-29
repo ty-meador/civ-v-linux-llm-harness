@@ -182,6 +182,98 @@ class RuleSetTests(unittest.TestCase):
         """)
 
 
+class UnitedNationsVoteTests(unittest.TestCase):
+    """The Diplomatic victory before Brave New World is a vote for one civilization (united_nations.lua). Into the
+    Renaissance, a Gods & Kings scenario, moves the United Nations to Philosophy and keeps that victory on: its
+    blocker holds the turn's end until the vote is cast, and before 2026-11-29 its hint sent the player to the
+    World Congress, which such a game does not have."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    WORLD = """
+    ButtonPopupTypes = { BUTTONPOPUP_DIPLO_VOTE = 30 }
+    EndTurnBlockingTypes = { ENDTURN_BLOCKING_DIPLO_VOTE = 9, ENDTURN_BLOCKING_UNITS = 3 }
+    GameDefines = { MAX_CIV_TEAMS = 5 }
+    GameInfo = { Leaders = { [0] = { Description = 'Isabella' }, [1] = { Description = 'Henry' }, [2] = { Description = 'Suleiman' },
+                             [3] = { Description = 'Ragnar' }, [4] = { Description = 'Geneva' } } }
+    blocker, sent = 9, {}
+    local function player(id, alive, minor)
+      return { GetTeam = function() return id end, IsAlive = function() return alive end, IsMinorCiv = function() return minor end,
+               GetCivilizationShortDescription = function() return 'civ ' .. id end, GetLeaderType = function() return id end,
+               GetEndTurnBlockingType = function() return blocker end }
+    end
+    -- seat 0 has met 1 (alive), 3 (dead) and 4 (a city-state); 2 is alive and unmet
+    Players = { [0] = player(0, true, false), [1] = player(1, true, false), [2] = player(2, true, false),
+                [3] = player(3, false, false), [4] = player(4, true, true) }
+    Teams = {}
+    for id = 0, 4 do
+      Teams[id] = { GetLeaderID = function() return id end, IsHasMet = function(_, other) return other ~= 2 end }
+    end
+    Game.GetVotesNeededForDiploVictory = function() return 7 end
+    Network = { SendDiploVote = function(id) sent[#sent + 1] = id end }
+    local function ids(r)
+      local out = {}
+      for _, row in ipairs(r.options) do out[#out + 1] = row.player_id end
+      return table.concat(out, ',')
+    end
+    listed = ids
+    """
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+
+    def test_the_candidates_are_the_vote_screens_own_and_gods_and_kings_lists_no_vote_for_oneself(self):
+        self.run_lua(GODS_AND_KINGS + self.WORLD + """
+        local r = H.diplo_vote_options(0)
+        assert(r.ok and r.pending == true and r.votes_needed_to_win == 7, H.json(r))
+        assert(listed(r) == '1', 'met, alive, no city-state, not oneself: ' .. listed(r))
+        assert(r.options[1].leader == 'Henry' and r.options[1].civ == 'civ 1' and r.options[1].you == nil, H.json(r.options[1]))
+        """)
+
+    def test_the_base_game_lists_the_players_own_civilization_too(self):
+        self.run_lua(BASE_GAME + self.WORLD + """
+        local r = H.diplo_vote_options(0)
+        assert(listed(r) == '0,1', listed(r))
+        assert(r.options[1].you == true and r.options[2].you == nil, H.json(r.options))
+        """)
+
+    def test_a_vote_goes_out_as_the_screens_button_sends_it_and_only_for_a_listed_civilization(self):
+        self.run_lua(GODS_AND_KINGS + self.WORLD + """
+        local r = H.cast_diplo_vote(1, 0)
+        assert(r.ok and r.voted_for.player_id == 1 and #sent == 1 and sent[1] == 1, H.json(r))
+        for _, unlisted in ipairs({ 0, 2, 3, 4 }) do
+          local no = H.cast_diplo_vote(unlisted, 0)
+          assert(no.ok == false and no.options ~= nil, H.json(no))
+        end
+        assert(#sent == 1, 'nothing was sent for a civilization the screen does not list')
+        """)
+
+    def test_no_vote_is_cast_while_the_game_asks_for_none_and_the_popup_alone_is_the_game_asking(self):
+        self.run_lua(GODS_AND_KINGS + self.WORLD + """
+        blocker = 3
+        assert(H.diplo_vote_options(0).pending == false)
+        local r = H.cast_diplo_vote(1, 0)
+        assert(r.ok == false and r.err:find('no United Nations vote', 1, true) and #sent == 0, H.json(r))
+        H.popups[30] = { type = 30, player = 0 }   -- the popup is up while another blocker is the one reported
+        assert(H.diplo_vote_options(0).pending == true)
+        assert(H.cast_diplo_vote(1, 0).ok == true and #sent == 1)
+        """)
+
+    def test_a_brave_new_world_game_is_sent_to_the_world_congress(self):
+        self.run_lua(self.WORLD + """
+        for _, r in ipairs({ H.diplo_vote_options(0), H.cast_diplo_vote(1, 0) }) do
+          assert(r.ok == false and r.err:find('World Congress', 1, true), H.json(r))
+        end
+        assert(#sent == 0)
+        """)
+
+    def test_the_blockers_hint_names_the_vote_in_an_older_game_and_the_congress_in_brave_new_world(self):
+        self.run_lua("assert(H.blocking_hint('ENDTURN_BLOCKING_DIPLO_VOTE'):find(\"state(what='league')\", 1, true))")
+        self.run_lua(GODS_AND_KINGS + """
+        local hint = H.blocking_hint('ENDTURN_BLOCKING_DIPLO_VOTE')
+        assert(hint:find('United Nations vote', 1, true) and hint:find('question()', 1, true) and not hint:find('league', 1, true), hint)
+        """)
+
+
 class ScenarioScreensLuaTests(unittest.TestCase):
     """The runtime says which Lua states a scenario's own screens live in (scenario.lua); the client reads them."""
     run_lua = support.LuaRuntimeTests.run_lua
@@ -207,6 +299,16 @@ class ScenarioScreensLuaTests(unittest.TestCase):
         added = { { ModID = 'd565', Version = 1, File = 'CivsAlive.xml' } }
         local states = H.scenario_screens()
         assert(#states == 1 and states[1] == 'Assets\\dlc\\dlc_01\\Scenarios\\mongol scenario\\civsalive', H.json(states))
+        """)
+
+    def test_a_screen_kept_in_a_folder_named_with_a_forward_slash_is_named_by_what_follows_it(self):
+        """Live 2026-11-29, the New World Deluxe: the mod names its file `UI/TurnsRemaining.xml`, the game resolves
+        it to `...deluxe\\ui/turnsremaining.xml`, and the state is `turnsremaining`. The whole path found no state,
+        and the scenario had no line."""
+        self.run_lua(r"""
+        added = { { ModID = '34fb', Version = 1, File = 'UI/TurnsRemaining.xml' } }
+        local states = H.scenario_screens()
+        assert(#states == 1 and states[1] == 'turnsremaining', H.json(states))
         """)
 
     def test_a_stock_game_has_none(self):

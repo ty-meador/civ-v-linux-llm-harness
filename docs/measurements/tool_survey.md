@@ -1,6 +1,6 @@
 # The tool surface, measured (stage 0, GitLab #44)
 
-Written by `scripts/tool_survey.py --write` at e792e25 on 2026-11-29: 148 tools, 36 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
+Written by `scripts/tool_survey.py --write` at e74dc1c on 2026-11-29: 150 tools, 37 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
 
 ## The catalog by module
 
@@ -15,10 +15,10 @@ A zero-argument read is a tool whose `(tool, action)` key is a read (`harness/su
 | units | 24 | 7 |
 | cities | 22 | 3 |
 | policies | 21 | 7 |
-| diplomacy | 39 | 12 |
+| diplomacy | 41 | 13 |
 | trade | 13 | 3 |
 | front_end | 3 | 0 |
-| total | 148 | 36 |
+| total | 150 | 37 |
 
 ## Where the tools come from
 
@@ -26,7 +26,7 @@ The eight shapes of #44, each old name counted under the first shape it fits (`h
 
 | Shape | Count | Names |
 |---|---|---|
-| a popup's read + its answer, one pair per popup kind | 18 | `maya_options`, `choose_maya_bonus`, `archaeology_options`, `choose_archaeology`, `generic_popup`, `answer_popup`, `goody_hut_options`, `choose_goody_hut`, `free_great_person_options`, `choose_free_great_person`, `faith_great_person_options`, `choose_faith_great_person`, `steal_tech_options`, `steal_tech`, `city_capture_options`, `choose_city_capture`, `scenario_question_options`, `answer_scenario_question` |
+| a popup's read + its answer, one pair per popup kind | 20 | `maya_options`, `choose_maya_bonus`, `archaeology_options`, `choose_archaeology`, `generic_popup`, `answer_popup`, `goody_hut_options`, `choose_goody_hut`, `free_great_person_options`, `choose_free_great_person`, `faith_great_person_options`, `choose_faith_great_person`, `steal_tech_options`, `steal_tech`, `city_capture_options`, `choose_city_capture`, `scenario_question_options`, `answer_scenario_question`, `diplo_vote_options`, `cast_diplo_vote` |
 | one zero-argument read per overview screen | 14 | `great_person_progress`, `culture_works`, `religion_overview`, `tech_tree`, `current_deals`, `domination_progress`, `wonder_overview`, `scenario_status`, `spaceship_status`, `culture_overview`, `espionage_intrigue`, `trade_routes`, `spies`, `league_status` |
 | reads of the same map at different grains | 6 | `map_window`, `explore_frontier`, `tactical_view`, `known_world`, `map_index`, `revealed_map` |
 | reads of "what can this unit do" | 4 | `unit_home_options`, `unit_mission_targets`, `available_unit_actions`, `todo_actions` |
@@ -51,8 +51,8 @@ The `tools/list` reply as a client receives it (name, description, inputSchema; 
 | turn | 8 |
 | state | 47 |
 | order | 48 |
-| question | 11 |
-| answer | 14 |
+| question | 12 |
+| answer | 15 |
 | notebook | 11 |
 | batch | 2 |
 | session | 5 |
@@ -188,6 +188,8 @@ The `renamed` string is what a reply to the old name will carry once the map is 
 | `scenario_status` | diplomacy | state:screen / scenario | `state(what="screen", view="scenario")` |  |
 | `scenario_question_options` | diplomacy | question /  | `question()` |  |
 | `answer_scenario_question` | diplomacy | answer / <choice> | `answer(choice=<choice>)` |  |
+| `diplo_vote_options` | diplomacy | question /  | `question()` |  |
+| `cast_diplo_vote` | diplomacy | answer / <player_id> | `answer(choice=<player_id>)` |  |
 | `spaceship_status` | diplomacy | state:screen / spaceship | `state(what="screen", view="spaceship")` |  |
 | `culture_overview` | diplomacy | state:screen / culture | `state(what="screen", view="culture")` |  |
 | `propose_friendship` | diplomacy | order:civ / friendship | `order(to="civ", action="friendship")` |  |
@@ -249,6 +251,7 @@ Which replies that list what can be done carry `actions: [{tool, args}]` rows, a
 | city_state_bonuses | diplomacy | state:city_state / full | names only |
 | gift_unit_options | diplomacy | state:city_state / full | rows |
 | scenario_question_options | diplomacy | question /  | rows |
+| diplo_vote_options | diplomacy | question /  | rows |
 | available_trade_routes | trade | state:options / trade_routes | rows |
 | available_spy_cities | trade | state:options / spy_cities | rows |
 | league_status | trade | state:league / default | rows |
@@ -297,8 +300,8 @@ Every dict literal in `harness/` whose key says what to do next (`tool`, `hint`,
 | harness/game_parts/units.py | err |  |  |  |  | 21 | 3 |
 | harness/game_parts/units.py | note |  |  |  |  | 2 |  |
 | harness/gate.py | also |  |  | 2 |  |  |  |
-| harness/gate.py | clear_with |  | 26 |  |  |  | 2 |
-| harness/gate.py | read_first |  | 24 |  |  |  |  |
+| harness/gate.py | clear_with |  | 28 |  |  |  | 2 |
+| harness/gate.py | read_first |  | 26 |  |  |  |  |
 | harness/mcp_server.py | err |  |  |  |  | 12 | 5 |
 | harness/mcp_server.py | hint |  |  |  |  | 1 | 1 |
 | harness/mcp_server.py | tool |  |  |  |  |  | 1 |
@@ -334,8 +337,8 @@ The sites stage 1 (#45-#47) turns into rows: a tool named in a reply or a refusa
 | Site | Key | Kind | Text |
 |---|---|---|---|
 | `harness/gate.py:27` | clear_with | name | wait_for_my_turn |
-| `harness/gate.py:52` | clear_with | name | answer_popup |
-| `harness/gate.py:52` | read_first | name | generic_popup |
+| `harness/gate.py:54` | clear_with | name | answer_popup |
+| `harness/gate.py:54` | read_first | name | generic_popup |
 | `harness/gate.py:32` | clear_with | name | set_research |
 | `harness/gate.py:32` | read_first | name | available_research |
 | `harness/gate.py:33` | clear_with | name | set_research |
@@ -365,26 +368,30 @@ The sites stage 1 (#45-#47) turns into rows: a tool named in a reply or a refusa
 | `harness/gate.py:49` | read_first | name | archaeology_options |
 | `harness/gate.py:50` | clear_with | name | choose_maya_bonus |
 | `harness/gate.py:50` | read_first | name | maya_options |
-| `harness/gate.py:60` | clear_with | name | choose_maya_bonus |
-| `harness/gate.py:60` | read_first | name | maya_options |
-| `harness/gate.py:61` | clear_with | name | steal_tech |
-| `harness/gate.py:61` | read_first | name | steal_tech_options |
-| `harness/gate.py:62` | clear_with | name | choose_free_great_person |
-| `harness/gate.py:62` | read_first | name | free_great_person_options |
-| `harness/gate.py:63` | clear_with | name | choose_faith_great_person |
-| `harness/gate.py:64` | read_first | name | faith_great_person_options |
-| `harness/gate.py:65` | clear_with | name | choose_archaeology |
-| `harness/gate.py:65` | read_first | name | archaeology_options |
-| `harness/gate.py:96` | clear_with | name | answer_scenario_question |
-| `harness/gate.py:96` | read_first | name | scenario_question_options |
-| `harness/gate.py:271` | clear_with | name | load_latest |
-| `harness/gate.py:327` | clear_with | name | dismiss_discussion |
-| `harness/gate.py:327` | read_first | name | discussion |
-| `harness/gate.py:336` | read_first | name | incoming_deal |
-| `harness/gate.py:342` | clear_with | name | respond_discussion |
-| `harness/gate.py:342` | read_first | name | discussion |
-| `harness/gate.py:364` | clear_with | name | set_research |
-| `harness/gate.py:364` | read_first | name | available_research |
+| `harness/gate.py:52` | clear_with | name | cast_diplo_vote |
+| `harness/gate.py:52` | read_first | name | diplo_vote_options |
+| `harness/gate.py:62` | clear_with | name | choose_maya_bonus |
+| `harness/gate.py:62` | read_first | name | maya_options |
+| `harness/gate.py:63` | clear_with | name | steal_tech |
+| `harness/gate.py:63` | read_first | name | steal_tech_options |
+| `harness/gate.py:64` | clear_with | name | choose_free_great_person |
+| `harness/gate.py:64` | read_first | name | free_great_person_options |
+| `harness/gate.py:65` | clear_with | name | choose_faith_great_person |
+| `harness/gate.py:66` | read_first | name | faith_great_person_options |
+| `harness/gate.py:67` | clear_with | name | choose_archaeology |
+| `harness/gate.py:67` | read_first | name | archaeology_options |
+| `harness/gate.py:68` | clear_with | name | cast_diplo_vote |
+| `harness/gate.py:68` | read_first | name | diplo_vote_options |
+| `harness/gate.py:99` | clear_with | name | answer_scenario_question |
+| `harness/gate.py:99` | read_first | name | scenario_question_options |
+| `harness/gate.py:274` | clear_with | name | load_latest |
+| `harness/gate.py:330` | clear_with | name | dismiss_discussion |
+| `harness/gate.py:330` | read_first | name | discussion |
+| `harness/gate.py:339` | read_first | name | incoming_deal |
+| `harness/gate.py:345` | clear_with | name | respond_discussion |
+| `harness/gate.py:345` | read_first | name | discussion |
+| `harness/gate.py:367` | clear_with | name | set_research |
+| `harness/gate.py:367` | read_first | name | available_research |
 
 ### The runtime's strings
 

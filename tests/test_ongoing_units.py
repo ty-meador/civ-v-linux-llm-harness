@@ -176,6 +176,23 @@ assert(by[301].hold == "MISSION_FORTIFY" and by[302].hold == "MISSION_SLEEP", H.
 assert(H.blocking_hint("ENDTURN_BLOCKING_UNITS"):find("MISSION_SLEEP for a unit that cannot fortify", 1, true))
 """)
 
+    def test_in_a_city_of_the_base_game_the_hold_is_to_garrison_it(self):
+        """Live 2026-11-29, 1066 (the base game): a unit standing in a city with no garrison can neither fortify,
+        sleep nor skip, only garrison; two Berserkers were told MISSION_FORTIFY, and the turn would not end."""
+        self.run_lua(r"""
+MissionTypes = { MISSION_FORTIFY = 1, MISSION_SLEEP = 2, MISSION_GARRISON = 3 }
+local in_city = make_unit{ id = 303, type = 1, x = 10, y = 10, moves = 120, strength = 9, ready = true, fortifyable = true }
+in_city.CanStartMission = function(_, mission) return mission == 3 end
+local in_the_field = make_unit{ id = 304, type = 1, x = 11, y = 10, moves = 120, strength = 9, ready = true, fortifyable = true }
+in_the_field.CanStartMission = function(_, mission) return mission == 1 end
+local list = { in_city, in_the_field }
+Players[0].Units = function() local i = 0; return function() i = i + 1; return list[i] end end
+local by = {}
+for _, r in ipairs(H.todo(0).units) do by[r.id] = r end
+assert(by[303].hold == "MISSION_GARRISON" and by[304].hold == "MISSION_FORTIFY", H.json(by))
+assert(H.blocking_hint("ENDTURN_BLOCKING_UNITS"):find("MISSION_GARRISON where a unit in a city can do neither", 1, true))
+""")
+
     def test_a_unit_row_says_how_it_is_holding(self):
         """GitLab #128 (Siam t24): a sleeping Scout read fortified false while MISSION_FORTIFY was refused as
         "already holding"; a scout cannot fortify, it sleeps. The row says the engine's activity and whether it holds."""

@@ -187,6 +187,7 @@ class PopupsMixin:
             # BUTTONPOPUP_NEW_ERA (newerapopup.lua: OnClose -> DequeuePopup). Was in _SWEEP_POPUP_STATES
             # but missing here, so it was never swept -- found live at the Classical era (China game, t63).
             "NewEraPopup": "OnClose",
+            "VoteResultsPopup": "OnClose",
             "GoldenAgePopup": "OnCloseButtonClicked",
             "NaturalWonderPopup": "OnCloseButtonClicked",
             "BarbarianCampPopup": "OnCloseButtonClicked",
@@ -349,6 +350,8 @@ class PopupsMixin:
         "BUTTONPOPUP_LEAGUE_SPLASH": "LeagueSplash",
         "BUTTONPOPUP_LEAGUE_PROJECT_COMPLETED": "LeagueProjectPopup",
         "BUTTONPOPUP_NEW_ERA": "NewEraPopup",
+        # the result of a United Nations vote before Brave New World (voteresultspopup.lua: OnClose -> DequeuePopup)
+        "BUTTONPOPUP_VOTE_RESULTS": "VoteResultsPopup",
         "BUTTONPOPUP_TEXT": "TextPopup",
         "BUTTONPOPUP_CITY_STATE_GREETING": "CityStateGreetingPopup",
         "BUTTONPOPUP_NATURAL_WONDER_REWARD": "NaturalWonderPopup",
@@ -404,6 +407,25 @@ class PopupsMixin:
     def free_great_person_options(self, pid: int | None = None) -> dict:
         """How many free Great People are owed (ENDTURN_BLOCKING_FREE_ITEMS) and the unit types to pick from."""
         return A.answered(self.q(self.h('free_great_person_options', pid=pid)), A.free_great_person_answers)
+
+    def diplo_vote_options(self, pid: int | None = None) -> dict:
+        """The United Nations vote of the rule sets before Brave New World: the civilizations the vote screen
+        lists, with `answers`, and whether the game is asking for the vote now."""
+        return A.answered(self.q(self.h('diplo_vote_options', pid=pid)), A.diplo_vote_answers)
+
+    def cast_diplo_vote(self, player_id: int, pid: int | None = None) -> dict:
+        """Cast this seat's United Nations vote for `player_id` (one of diplo_vote_options), as the vote screen's
+        button sends it, and take the screen down when the game had it up."""
+        r = self.q(self.h('cast_diplo_vote', int(player_id), pid=pid))
+        if not r.get("ok"):
+            return r
+        if self._visible_in_state("DiploVotePopup", "return not ContextPtr:IsHidden()"):
+            self.c.exec("DiploVotePopup", "OnClose()", check=False)   # the button's own second half
+        asked, _ = self._settle(lambda: self.q(self.h('diplo_vote_options', pid=pid)).get("pending"),
+                                lambda still: not still, timeout=3.0)
+        if asked:
+            r["note"] = "the vote went out; the game still lists the vote as asked (turn(action='status') says when it is not)"
+        return r
 
     def maya_options(self, pid: int | None = None) -> dict:
         return A.answered(self.q(self.h('maya_options', pid=pid)), A.maya_answers)
