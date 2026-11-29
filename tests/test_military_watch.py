@@ -643,6 +643,9 @@ class VictoriesAllowedTests(unittest.TestCase):
         self.assertEqual(out["rule_set"]["without"], ["espionage", "religion", "trade_routes"])
         self.assertIn("older than Brave New World", out["rule_set"]["note"])
         self.assertNotIn("rule_set", self.briefing({"rule_set": {"rules": "Brave New World"}}))
+        progress = {"civs": [{"civ": "Mongolia", "you": True}], "needs": {}}
+        self.assertNotIn("World Congress", self.briefing({"rule_set": base_game, "victory_progress": progress})["victory_progress"]["note"])
+        self.assertIn("World Congress", self.briefing({"victory_progress": progress})["victory_progress"]["note"])
         self.assertNotIn("rule_set", self.briefing({"rule_set": base_game}, include_rules=False))
 
     def test_the_briefing_that_carries_the_rules_names_the_victories_the_game_allows(self):

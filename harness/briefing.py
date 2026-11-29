@@ -694,6 +694,13 @@ VICTORY_PROGRESS_NOTE = (
     "have met. Shown with the briefing that opens an instance.")
 
 
+# The same table in a game on rules older than Brave New World, which has neither of the two other screens.
+VICTORY_PROGRESS_NOTE_OLDER_RULES = (
+    "where every civilization stands toward each victory this game can be won by, as the Victory Progress screen "
+    "shows it this turn; `needs` says what each victory takes. A civilization you have not met is listed without "
+    "its name. Shown with the briefing that opens an instance.")
+
+
 def only_domination(capitals: list) -> dict:
     """The briefing's `only_victory` in a game hosted with Domination alone: the Victory Progress screen's capitals
     (met civilizations; a plot only when revealed) and a sentence that says what the screen shows. A fact of the
@@ -850,5 +857,6 @@ def build(ts: dict, summary: dict, cities: list, units: list, board: dict, basel
     progress = board.get("victory_progress")
     if include_rules and isinstance(progress, dict) and isinstance(progress.get("civs"), list):
         # v349: with the rules, so once an instance: where every civilization stands toward every victory.
-        out["victory_progress"] = {**progress, "note": VICTORY_PROGRESS_NOTE}
+        older_rules = isinstance(rule_set, dict) and bool(rule_set.get("without"))
+        out["victory_progress"] = {**progress, "note": VICTORY_PROGRESS_NOTE_OLDER_RULES if older_rules else VICTORY_PROGRESS_NOTE}
     return out, snap

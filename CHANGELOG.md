@@ -110,7 +110,12 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     asked for the pressure trade routes carry, and a city-state's screen for the account of why a demand would be
     met, both Brave New World's. The New World Deluxe had no status line: its mod keeps the screen in a folder
     named with a forward slash, and the tuner names the state by what follows it. All twelve read with nothing
-    failing after these.
+    failing after these. A second tour of five turns each read clean again (the game process died once, while
+    loading a save, as it does now and then after many loads). In Samurai Invasion of Korea, played by hand as
+    Japan: the free Great Person of a policy was asked and answered, five units assaulted Busan with the
+    previews on the base game's scale of ten hit points (two Musketmen were told they would die, and did), the
+    city fell, and its capture was asked by the base game's own numbers (no culture, nobody to liberate, annex
+    or puppet) and answered: Busan is a puppet with 13 of 25 hit points.
   - **Not done:** the Victory Progress screen four scenarios replace with their own (Into the Renaissance, Fall
     of Rome, Empires of the Smoky Skies, the New World Deluxe); the Culture victory of the older rule sets (social
     policies, the Utopia Project) in `victory_progress`. Many places still rely on a call's absence being caught
