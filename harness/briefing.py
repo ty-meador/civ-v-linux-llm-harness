@@ -683,6 +683,8 @@ def war_warnings(ts: dict) -> list[dict]:
     return out
 
 
+RULE_SET_NOTE = ("this game is played by a rule set older than Brave New World: the systems under `without` do not "
+                 "exist in it, no read mentions them, and a read or an order of one of them is refused")
 VICTORY_PROGRESS_NOTE = (
     "where every civilization stands toward each victory this game can be won by, as the Victory Progress screen, the "
     "Culture Overview and the World Congress show it this turn; `needs` says what each victory takes. A civilization "
@@ -835,6 +837,10 @@ def build(ts: dict, summary: dict, cities: list, units: list, board: dict, basel
         out["victories_allowed"] = board["victories"]
         if board["victories"] == ["DOMINATION"] and isinstance(board.get("domination"), list):
             out["only_victory"] = only_domination(board["domination"])
+    rule_set = board.get("rule_set")
+    if include_rules and isinstance(rule_set, dict) and rule_set.get("without"):
+        # v350: with the rules: a game on an older rule set (a scenario of the base game or of Gods & Kings).
+        out["rule_set"] = {**rule_set, "note": RULE_SET_NOTE}
     progress = board.get("victory_progress")
     if include_rules and isinstance(progress, dict) and isinstance(progress.get("civs"), list):
         # v349: with the rules, so once an instance: where every civilization stands toward every victory.

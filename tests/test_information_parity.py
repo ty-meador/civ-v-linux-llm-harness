@@ -361,7 +361,7 @@ class InformationParityTests(unittest.TestCase):
         local sent = nil
         Network = { SendUpdatePolicies = function(id) sent = id end }
         Players = { [0] = { GetJONSCulture = function() return 264 end, GetNextPolicyCost = function() return 70 end,
-          GetNumFreePolicies = function() return 0 end, IsPolicyBranchUnlocked = function(_, id) return id == 1 end,
+          GetNumFreePolicies = function() return 0 end, GetNumFreeTenets = function() return 0 end, IsPolicyBranchUnlocked = function(_, id) return id == 1 end,
           CanUnlockPolicyBranch = function() return true end } }
         local r = H.available_policies(0)
         assert(r.branches[1].unlocked == true and r.branches[1].can_unlock == false, 'open branch offers no unlock')
@@ -392,7 +392,8 @@ class InformationParityTests(unittest.TestCase):
         r = H.available_policies(0)
         assert(r.can_adopt_now == true and r.tenets_only == nil, 'a free policy is not tenets-only')
         Players[0].GetNumFreeTenets = nil
-        assert(H.available_policies(0).free_tenets == 0, 'an engine without the call reads 0')
+        ContentManager = { IsActive = function(id) return id == '0E3751A1-F840-4e1b-9706-519BF484E59D' end }
+        assert(H.available_policies(0).free_tenets == nil, 'a Gods & Kings game has no tenets: the read says nothing of them')
         """)
 
     def test_map_index_skips_unmet_and_fog_feature(self):
@@ -458,7 +459,7 @@ class InformationParityTests(unittest.TestCase):
                        while true do i = i + 1; local r = pre[i]; if not r then return nil end; if r.PolicyType == f.PolicyType then return r end end end end }
         local has = {}
         Players = { [0] = { GetJONSCulture = function() return 100 end, GetNextPolicyCost = function() return 70 end,
-          GetNumFreePolicies = function() return 0 end, IsPolicyBranchUnlocked = function() return true end,
+          GetNumFreePolicies = function() return 0 end, GetNumFreeTenets = function() return 0 end, IsPolicyBranchUnlocked = function() return true end,
           IsPolicyBranchFinished = function() return false end, CanUnlockPolicyBranch = function() return false end,
           HasPolicy = function(_, id) return has[id] == true end,
           CanAdoptPolicy = function(_, id) return id == 1 or id == 2 end } }
@@ -682,7 +683,7 @@ class InformationParityTests(unittest.TestCase):
           GetMaxHitPoints=function() return 200 end, GetDamage=function() return 0 end,
           GetStrengthValue=function() return 1000 end, GetProductionNameKey=function() return '' end,
           GetOrderQueueLength=function() return 0 end, GetYieldRate=function() return 1 end,
-          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end,
+          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end, GetReligiousMajority=function() return -1 end,
           GetFood=function() return 0 end, GetLocalHappiness=function() return 1 end,
           FoodDifference=function() return 0 end, GetGarrisonedUnit=function() return nil end,
           IsCoastal=function() return false end, GetProductionTurnsLeft=function() return 1 end,
@@ -694,7 +695,7 @@ class InformationParityTests(unittest.TestCase):
           GetMaxHitPoints=function() return 200 end, GetDamage=function() return 0 end,
           GetStrengthValue=function() return 800 end, GetProductionNameKey=function() return '' end,
           GetOrderQueueLength=function() return 0 end, GetYieldRate=function() return 1 end,
-          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end,
+          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end, GetReligiousMajority=function() return -1 end,
           GetFood=function() return 0 end, GetLocalHappiness=function() return 1 end,
           FoodDifference=function() return 0 end, GetGarrisonedUnit=function() return nil end,
           IsCoastal=function() return false end, GetProductionTurnsLeft=function() return 1 end,
@@ -706,7 +707,7 @@ class InformationParityTests(unittest.TestCase):
           GetMaxHitPoints=function() return 200 end, GetDamage=function() return 0 end,
           GetStrengthValue=function() return 800 end, GetProductionNameKey=function() return '' end,
           GetOrderQueueLength=function() return 0 end, GetYieldRate=function() return 1 end,
-          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end,
+          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end, GetReligiousMajority=function() return -1 end,
           GetFood=function() return 0 end, GetLocalHappiness=function() return 1 end,
           FoodDifference=function() return 0 end, GetGarrisonedUnit=function() return nil end,
           IsCoastal=function() return false end, GetProductionTurnsLeft=function() return 1 end,
@@ -1027,7 +1028,7 @@ class InformationParityTests(unittest.TestCase):
           GetMaxHitPoints=function() return 200 end, GetDamage=function() return 0 end,
           GetStrengthValue=function() return 1000 end, GetProductionNameKey=function() return '' end,
           GetOrderQueueLength=function() return 0 end, GetYieldRate=function() return 1 end,
-          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end,
+          GetJONSCulturePerTurn=function() return 1 end, GetFaithPerTurn=function() return 1 end, GetReligiousMajority=function() return -1 end,
           GetFood=function() return 0 end, GetLocalHappiness=function() return 1 end,
           FoodDifference=function() return 0 end, GetGarrisonedUnit=function() return nil end,
           IsCoastal=function() return true end, GetProductionTurnsLeft=function() return 1 end,

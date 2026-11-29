@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L, info_type, plain_key, short = H._ns.L, H._ns.info_type, H._ns.plain_key, H._ns.short
+local L, has, info_type, plain_key, short = H._ns.L, H._ns.has, H._ns.info_type, H._ns.plain_key, H._ns.short
 
 -- The board half of the turn briefing (#30), in one read for `pid`'s own view:
 --   events: the seat's recorded events after `since_seq` (H.events_since: the digest cursor is not moved,
@@ -108,7 +108,7 @@ end
 function H.briefing_board(pid, since_seq)
   local p = Players[pid]
   local out = { event_seq = H.event_seq or 0, threats = {}, camps = {} }
-  pcall(function() out.religion = H.religion_board(pid) end)
+  pcall(function() if has("religion") then out.religion = H.religion_board(pid) end end)
   pcall(function() local ct = H.culture_threats(pid); if #ct > 0 then out.culture_threats = ct end end)
   if Map.GetNumPlots and Map.GetPlotByIndex then
     local owned = {}
@@ -215,6 +215,8 @@ function H.briefing_board(pid, since_seq)
     -- a capital's plot only when revealed), with the distance from my own capital to each one I know the plot of.
     if #v == 1 and v[1] == "DOMINATION" then out.domination = H.domination_capitals(pid) end
   end)
+  -- v350: the rule set this game is played by and the systems it does not have (rules.lua), shown with the rules.
+  out.rule_set = H.rule_set_facts()
   -- v349: where every civilization stands toward each of them (victory.lua); the briefing shows it with the rules.
   pcall(function() out.victory_progress = H.victory_progress(pid) end)
   -- v346: what the game's own advisors say this turn (the Advisor Counsel screen), military and foreign.

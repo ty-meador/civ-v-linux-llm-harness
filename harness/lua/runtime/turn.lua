@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L, short = H._ns.L, H._ns.short
+local L, has, short = H._ns.L, H._ns.has, H._ns.short
 
 function H.pending_popups(pid)
   local out = {}
@@ -78,10 +78,10 @@ function H.todo(pid)
   local todo = { units = {}, promotions = {}, cities = {}, research_unset = p:GetCurrentResearch() == -1 }
   -- A religion to found or enhance (a Prophet spent, the beliefs not chosen), whatever blocker the engine
   -- names first (#109): "found" / "enhance".
-  pcall(function() if H.religion_choice then todo.religion = H.religion_choice(pid) end end)
+  pcall(function() if has("religion") then todo.religion = H.religion_choice(pid) end end)
   -- GitLab #118 (Maya t177): a spy recruited at the new era sat Unassigned and only the digest said so.
   pcall(function()
-    local s = H.idle_spies and H.idle_spies(pid) or {}
+    local s = has("espionage") and H.idle_spies(pid) or {}
     if #s > 0 then
       todo.idle_spies = s
       todo.idle_spies_hint = "an unassigned spy earns nothing: state(what='options', view='spy_cities', id=<agent_id>) then order(to='spy', id, action='move', args={target_player_id, target_city_id})"
@@ -90,7 +90,7 @@ function H.todo(pid)
   -- The World Congress wants this seat's proposal (a hard block on the turn's end), whatever blocker the engine
   -- names first (#117, live Maya t197: PRODUCTION masked it until finish refused).
   pcall(function()
-    if Game.GetNumActiveLeagues() == 0 then return end
+    if not has("world_congress") or Game.GetNumActiveLeagues() == 0 then return end
     local league = Game.GetActiveLeague()
     if league and not league:IsInSession() and league:CanPropose(pid) then
       todo.league_proposal = { remaining = league:GetRemainingProposalsForMember(pid),
@@ -114,7 +114,7 @@ function H.todo(pid)
   -- A completed dig waits on its choice (#140, live Maya t221 / t234: ENDTURN_BLOCKING_PRODUCTION masked it until
   -- finish refused). The engine's own record is the next completed-dig plot.
   pcall(function()
-    local plot = p.GetNextDigCompletePlot and p:GetNextDigCompletePlot() or nil
+    local plot = has("archaeology") and p:GetNextDigCompletePlot() or nil
     if plot then
       todo.dig_choice = { x = plot:GetX(), y = plot:GetY(),
                           hint = "question() shows the find and the choices; answer(choice=<choice>) takes one" }

@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L = H._ns.L
+local L, has = H._ns.L, H._ns.has
 
 function H.available_production(city_id, pid)
   local city = Players[pid]:GetCityByID(city_id)
@@ -127,7 +127,9 @@ function H.available_production(city_id, pid)
   -- IsCanPurchase(bTestPurchaseCost, bTestTrainable, ...): with the cost test off the row still shows
   -- while we save up (live t292: a 400-faith Missionary was invisible at 267 faith); `faith_can_buy`
   -- is the affordable-now answer.
+  local religion = has("religion")
   local function faith_check(uid, bid)
+    if not religion then return nil end
     local ok2, can = pcall(function() return city:IsCanPurchase(false, true, uid, bid, -1, faith_yield) end)
     if not (ok2 and can) then return nil end
     local ok, cost = pcall(function()

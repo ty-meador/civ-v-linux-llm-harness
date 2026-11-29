@@ -2,14 +2,14 @@
 local L, YIELD_SHORT, civ_type_of = H._ns.L, H._ns.YIELD_SHORT, H._ns.civ_type_of
 local class_defaults, flag_on, info_type = H._ns.class_defaults, H._ns.flag_on, H._ns.info_type
 local lists_by, plain_name, ref_each = H._ns.lists_by, H._ns.plain_name, H._ns.ref_each
-local short, str_or_nil = H._ns.short, H._ns.str_or_nil
+local has, short, str_or_nil, yields = H._ns.has, H._ns.short, H._ns.str_or_nil, H._ns.yields
 
 -- Compact comparisons (#34): facts about a few caller-chosen candidates, side by side, in one read.
 -- Each H.compare_* returns engine answers (costs, turns, legality, yields) and static table rows
 -- (GameInfo) as separate fields; harness/compare.py adds the context, sources, sorting and limits.
 -- Nothing here ranks candidates or calls one best, and nothing unknown is reported as zero: a
 -- getter that fails leaves its field out, and a refusal whose rule this read cannot name says so.
-local CMP = { YIELDS = { [0] = "food", "production", "gold", "science", "culture", "faith" } }
+local CMP = {}
 
 function CMP.num(fn)
   local ok, v = pcall(fn)
@@ -57,7 +57,7 @@ end
 -- IsCanPurchase pairs as available_production uses (a mismatched pair crashed the game once).
 function CMP.purchase(city, p, row, uid, bid)
   local gold_y = YieldTypes and YieldTypes.YIELD_GOLD or 2
-  local faith_y = YieldTypes and YieldTypes.YIELD_FAITH or 5
+  local faith_y = YieldTypes and YieldTypes.YIELD_FAITH
   -- a price only where the city screen shows a buy button (cost test off: it shows while saving up)
   local okl, gold_listed = pcall(function() return city:IsCanPurchase(false, true, uid, bid, -1, gold_y) end)
   local gold = (okl and gold_listed) and CMP.num(function()
@@ -71,6 +71,7 @@ function CMP.purchase(city, p, row, uid, bid)
     local have = CMP.num(function() return p:GetGold() end)
     if have and have < gold then row.gold_short = gold - have end
   end
+  if not has("religion") then return end
   local ok, listed = pcall(function() return city:IsCanPurchase(false, true, uid, bid, -1, faith_y) end)
   if ok and listed then
     local faith = CMP.num(function()
@@ -271,8 +272,8 @@ function CMP.building_estimate(city, flat, per_pop, pct, cond)
   for k, v in pairs(per_pop) do added[k] = (added[k] or 0) + v * pop end
   for _, c in ipairs(cond) do added[c.yield] = (added[c.yield] or 0) + c.per_plot * c.worked_now end
   local out = {}
-  for i = 0, 5 do
-    local k = CMP.YIELDS[i]
+  for _, yield in ipairs(yields()) do
+    local i, k = yield.id, yield.key
     if (added[k] or 0) ~= 0 or (pct[k] or 0) ~= 0 then
       local base = CMP.num(function() return city:GetBaseYieldRate(i) end)
       local mod = CMP.num(function() return city:GetBaseYieldRateModifier(i) end)
@@ -709,9 +710,9 @@ function H.compare_improvements(unit_id, plots, builds, pid)
           local wc = pl:GetWorkingCity()
           if wc then info.city = wc:GetName() end
         end
-        for i = 0, 5 do
-          local v = CMP.num(function() return pl:CalculateYield(i, true) end)
-          if v and v ~= 0 then info.yields_now[CMP.YIELDS[i]] = v end
+        for _, yield in ipairs(yields()) do
+          local v = CMP.num(function() return pl:CalculateYield(yield.id, true) end)
+          if v and v ~= 0 then info.yields_now[yield.key] = v end
         end
       else
         -- a fogged plot's live yields and build legality would show changes made out of sight
@@ -731,12 +732,12 @@ function H.compare_improvements(unit_id, plots, builds, pid)
               local extra = CMP.num(function() return u:WorkRate(true, b.ID) end) or 0
               row.turns = CMP.turns(function() return pl:GetBuildTurnsLeft(b.ID, pid, extra, extra) end)
               local with, delta = {}, {}
-              for i = 0, 5 do
-                local w = CMP.num(function() return pl:GetYieldWithBuild(b.ID, i, false, pid) end)
+              for _, yield in ipairs(yields()) do
+                local w = CMP.num(function() return pl:GetYieldWithBuild(b.ID, yield.id, false, pid) end)
                 if w then
-                  if w ~= 0 then with[CMP.YIELDS[i]] = w end
-                  local d = w - (info.yields_now[CMP.YIELDS[i]] or 0)
-                  if d ~= 0 then delta[CMP.YIELDS[i]] = d end
+                  if w ~= 0 then with[yield.key] = w end
+                  local d = w - (info.yields_now[yield.key] or 0)
+                  if d ~= 0 then delta[yield.key] = d end
                 end
               end
               row.tile_yields_after = with

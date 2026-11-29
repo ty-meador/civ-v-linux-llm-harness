@@ -1,6 +1,7 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_type, plain_key, plot_yields = H._ns.info_type, H._ns.plain_key, H._ns.plot_yields
 local short = H._ns.short
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- resourcetooltipgenerator.lua: the hover on a resource tile. Happiness and the yield changes
 -- are the resource's own stats ("when improved" / "when improved and worked"), not this tile's
@@ -191,7 +192,7 @@ function H.describe_plot(plot, team)
   if okw and worked then e.worked = true end
   if plot:IsCity() then
     local c = plot:GetPlotCity()
-    local city = { name = c:GetName(), owner = c:GetOwner(), pop = c:GetPopulation(), hp = c:GetMaxHitPoints() - c:GetDamage() }
+    local city = { name = c:GetName(), owner = c:GetOwner(), pop = c:GetPopulation(), hp = city_max_hit_points(c) - c:GetDamage() }
     pcall(function() city.strength = c:GetStrengthValue() / 100 end)
     pcall(function() city.garrisoned = c:GetGarrisonedUnit() ~= nil end)
     if c.IsPuppet and c:IsPuppet() then city.puppet = true end

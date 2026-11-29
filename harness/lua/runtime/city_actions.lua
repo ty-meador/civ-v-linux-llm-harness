@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local FOCUS_IDS, city_focus_name = H._ns.FOCUS_IDS, H._ns.city_focus_name
+local has, no_system = H._ns.has, H._ns.no_system
 
 local function own_city(city_id, pid)
   if Game.GetActivePlayer() ~= pid then
@@ -321,11 +322,19 @@ local TIP_FN = { ORDER_TRAIN = { GOLD = "GetPurchaseUnitTooltip", FAITH = "GetFa
 local PURCHASE_FN = { ORDER_TRAIN = "CityPurchaseUnit", ORDER_CONSTRUCT = "CityPurchaseBuilding", ORDER_CREATE = "CityPurchaseProject" }
 local function yield_of(yield_type) if yield_type == "FAITH" then return YieldTypes.YIELD_FAITH end return YieldTypes.YIELD_GOLD end
 local function balance_of(p, yield_type) if yield_type == "FAITH" then return p:GetFaith() end return p:GetGold() end
+-- A purchase with faith in a game without religion is refused before any call: faith is no yield there, and the
+-- nil in its place would be read by the game as another yield.
+local function faith_refusal(yield_type)
+  if yield_type == "FAITH" and not has("religion") then return no_system("religion") end
+  return nil
+end
 
 -- Read-only: the cost to rush-buy `item` now and whether it is purchasable (city:IsCanPurchase(true, true, ...),
 -- the gate purchase_production checks before spending). The reason ladder is our guesswork; engine_reason is
 -- the game's own answer (live t205: a Pagoda refused in a puppet that follows another religion).
 function H.purchase_cost(city_id, order, item, yield_type, pid)
+  local refusal = faith_refusal(yield_type)
+  if refusal then return refusal end
   local buyer = Players[pid]
   local city = buyer:GetCityByID(city_id)
   if not city then return { ok = false, err = "no such city" } end
@@ -455,6 +464,8 @@ end
 
 -- The real "can actually complete this" gate the UI reads to grey the purchase button out.
 function H.purchase_check(city_id, order, item, yield_type, pid)
+  local refusal = faith_refusal(yield_type)
+  if refusal then return refusal end
   local city = Players[pid]:GetCityByID(city_id)
   if not city then return { ok = false, err = "no such city" } end
   local id = GameInfoTypes[item]
@@ -468,6 +479,8 @@ end
 
 -- productionpopup.lua OnProductionButtonClick: Game.CityPurchaseUnit/CityPurchaseBuilding/CityPurchaseProject(city, id, eYield).
 function H.city_purchase(city_id, order, item_id, yield_type, pid)
+  local refusal = faith_refusal(yield_type)
+  if refusal then return refusal end
   local city = Players[pid]:GetCityByID(city_id)
   if not city then return { ok = false, err = "no such city" } end
   local fn = PURCHASE_FN[order]

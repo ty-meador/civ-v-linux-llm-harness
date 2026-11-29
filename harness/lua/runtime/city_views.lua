@@ -1,5 +1,7 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local L, info_type, plain_text, short = H._ns.L, H._ns.info_type, H._ns.plain_text, H._ns.short
+local has, yields = H._ns.has, H._ns.yields
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- GetProductionTurnsLeft is INT_MAX for an empty queue and for a process (Wealth / Research).
 -- Only a process should carry the "never completes" note (live t179: Goshute's empty queue was
@@ -22,14 +24,15 @@ function H.cities(pid)
     local turns, pnote = production_turns_and_note(c)
     out[#out + 1] = {
       id = c:GetID(), name = c:GetName(), x = c:GetX(), y = c:GetY(), pop = c:GetPopulation(), capital = c:IsCapital(),
-      puppet = c:IsPuppet(), occupied = c:IsOccupied(), razing = c:IsRazing(), hp = c:GetMaxHitPoints() - c:GetDamage(), max_hp = c:GetMaxHitPoints(),
+      puppet = c:IsPuppet(), occupied = c:IsOccupied(), razing = c:IsRazing(), hp = city_max_hit_points(c) - c:GetDamage(), max_hp = city_max_hit_points(c),
       strength = c:GetStrengthValue() / 100,
       production = prod ~= "" and L(prod) or "", needs_production = prod == "", production_turns = turns,
       production_note = pnote, queue_len = c:GetOrderQueueLength(),
       food = c:GetYieldRate(YieldTypes.YIELD_FOOD), production_yield = c:GetYieldRate(YieldTypes.YIELD_PRODUCTION),
       gold = c:GetYieldRate(YieldTypes.YIELD_GOLD), science = c:GetYieldRate(YieldTypes.YIELD_SCIENCE),
-      culture = c:GetJONSCulturePerTurn(), faith = c:GetFaithPerTurn(),
-      food_stored = c:GetFood(), local_happiness = c:GetLocalHappiness(),
+      culture = c:GetJONSCulturePerTurn(), faith = has("religion") and c:GetFaithPerTurn() or nil,
+      -- the base game counts happiness for the empire alone: its city has no local figure
+      food_stored = c:GetFood(), local_happiness = c.GetLocalHappiness and c:GetLocalHappiness() or nil,
       -- GetFoodTurnsLeft() returns a huge sentinel (thousands of turns) for a city with no surplus;
       -- report the state by name instead so a reader never mistakes "stagnant" for "grows in 5165 turns".
       food_surplus = c:FoodDifference(true),
@@ -39,8 +42,9 @@ function H.cities(pid)
       -- the city banner's religion icon: majority religion by name, nil when none ("Your City
       -- Converted" notifications were otherwise unreadable, live t287)
       religion = (function()
-        local maj = c.GetReligiousMajority and c:GetReligiousMajority() or -1
-        if maj and maj > 0 and Game.GetReligionName then return H.L(Game.GetReligionName(maj)) end
+        if not has("religion") then return nil end
+        local maj = c:GetReligiousMajority()
+        if maj and maj > 0 then return H.L(Game.GetReligionName(maj)) end
         if maj == 0 then return "PANTHEON" end
         return nil
       end)(),
@@ -76,10 +80,10 @@ function H.cities(pid)
 end
 
 local function plot_yields(plot)
-  local y, names = {}, { "food", "production", "gold", "science", "culture", "faith" }
-  for i = 0, 5 do
-    local ok, n = pcall(function() return plot:CalculateYield(i, true) end)
-    if ok and n and n > 0 then y[names[i + 1]] = n end
+  local y = {}
+  for _, yield in ipairs(yields()) do
+    local ok, n = pcall(function() return plot:CalculateYield(yield.id, true) end)
+    if ok and n and n > 0 then y[yield.key] = n end
   end
   return next(y) and y or nil
 end
@@ -119,9 +123,12 @@ function H.specialist_meter(c, s, p)
   local suffix = { UNITCLASS_WRITER = "Writer", UNITCLASS_ARTIST = "Artist", UNITCLASS_MUSICIAN = "Musician",
                    UNITCLASS_SCIENTIST = "Scientist", UNITCLASS_MERCHANT = "Merchant", UNITCLASS_ENGINEER = "Engineer" }
   local kind = suffix[s.GreatPeopleUnitClass]
-  if kind then mod = mod + p["GetGreat" .. kind .. "RateModifier"](p) end
+  -- A player's own modifier for one class of Great Person: the base game's player has no call for it.
+  local class_modifier = kind and p["GetGreat" .. kind .. "RateModifier"]
+  if class_modifier then mod = mod + class_modifier(p) end
   if p:GetGoldenAgeTurns() > 0 and (kind == "Writer" or kind == "Artist" or kind == "Musician") then
-    mod = mod + p["GetGoldenAgeGreat" .. kind .. "RateModifier"](p)
+    local golden_age_modifier = p["GetGoldenAgeGreat" .. kind .. "RateModifier"]
+    if golden_age_modifier then mod = mod + golden_age_modifier(p) end
   end
   return { specialist = s.Type, unit_class = cls.Type, count = count, gp_progress = progress,
            gp_threshold = c:GetSpecialistUpgradeThreshold(cls.ID), gp_per_turn = math.floor(base * (100 + mod) / 100) }
@@ -141,8 +148,8 @@ function H.great_person_progress(pid)
   end
   return { ok = true, cities = cities,
     general = { progress = p:GetCombatExperience(), threshold = p:GreatGeneralThreshold() },
-    admiral = { progress = p:GetNavalCombatExperience(), threshold = p:GreatAdmiralThreshold() },
-    prophet = { faith = p:GetFaith(), next_faith = p:GetMinimumFaithNextGreatProphet() } }
+    admiral = has("great_admirals") and { progress = p:GetNavalCombatExperience(), threshold = p:GreatAdmiralThreshold() } or nil,
+    prophet = has("religion") and { faith = p:GetFaith(), next_faith = p:GetMinimumFaithNextGreatProphet() } or nil }
 end
 
 -- Religion banner tooltip: only majority and religions with followers are displayed.
@@ -262,7 +269,11 @@ local function city_culture_breakdown(c, p)
   put("great_works", function() return c:GetJONSCulturePerTurnFromGreatWorks() end)
   put("religion", function() return c:GetJONSCulturePerTurnFromReligion() end)
   put("leagues", function() return c:GetJONSCulturePerTurnFromLeagues() end)
-  put("terrain", function() return c:GetBaseYieldRateFromTerrain(YieldTypes.YIELD_CULTURE) end)
+  -- Culture is a yield of the terrain from Gods & Kings on. The base game has no such yield, and the nil in its
+  -- place would be read by the game as the first yield: the city's food from terrain under the name of culture.
+  if YieldTypes.YIELD_CULTURE then
+    put("terrain", function() return c:GetBaseYieldRateFromTerrain(YieldTypes.YIELD_CULTURE) end)
+  end
   put("traits", function() return c:GetJONSCulturePerTurnFromTraits() end)
   put("player_modifier_pct", function() return p:GetCultureCityModifier() end)
   put("city_modifier_pct", function() return c:GetCultureRateModifier() end)
@@ -352,10 +363,13 @@ local function city_screen_meters(c, p)
   if not option_on("GAMEOPTION_NO_SCIENCE") then
     pcall(function() m.science = c:GetYieldRateTimes100(YieldTypes.YIELD_SCIENCE) / 100 end)
   end
-  if not option_on("GAMEOPTION_NO_RELIGION") then
+  local religion = has("religion") and not option_on("GAMEOPTION_NO_RELIGION")
+  if religion then
     pcall(function() m.faith = c:GetFaithPerTurn() end)
   end
-  pcall(function() m.tourism = c:GetBaseTourism() end)
+  if has("tourism") then
+    pcall(function() m.tourism = c:GetBaseTourism() end)
+  end
   pcall(function()
     if p:IsEmpireVeryUnhappy() then m.empire_very_unhappy = true end
   end)
@@ -375,10 +389,12 @@ local function city_screen_meters(c, p)
   if not option_on("GAMEOPTION_NO_POLICIES") then
     add("culture", function() return city_culture_breakdown(c, p) end)
   end
-  if not option_on("GAMEOPTION_NO_RELIGION") then
+  if religion then
     add("faith", function() return city_faith_breakdown(c) end)
   end
-  add("tourism", function() return tooltip_lines(c:GetTourismTooltip()) end)
+  if has("tourism") then
+    add("tourism", function() return tooltip_lines(c:GetTourismTooltip()) end)
+  end
   if next(br) then m.breakdown = br end
   return m
 end

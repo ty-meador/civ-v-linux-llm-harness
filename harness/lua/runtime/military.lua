@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_type, plain_text, short = H._ns.info_type, H._ns.plain_text, H._ns.short
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- What a player watching the screen knows of the military situation without asking, on every status of the
 -- seat's own turn (v346; the user, 2026-11-23: "giving the LLM the info it needs in real time"). Live,
@@ -253,7 +254,7 @@ function H.military_watch(pid)
             if mine_near then
               local row = { city = c:GetName(), id = c:GetID(), civ = H.owner_label(other, pid), player_id = other,
                             x = c:GetX(), y = c:GetY(), capital = c:IsCapital() or false,
-                            hp = c:GetMaxHitPoints() - c:GetDamage(), max_hp = c:GetMaxHitPoints(),
+                            hp = city_max_hit_points(c) - c:GetDamage(), max_hp = city_max_hit_points(c),
                             strength = math.floor(c:GetStrengthValue() / 100 + 0.5), my_units_close = mine_close,
                             strike_range = strike_range, my_units_in_strike_range = in_range }
               local defenders = { units = 0, types = {} }
@@ -324,7 +325,7 @@ function H.military_watch(pid)
   for _, c in ipairs(cities) do
     local hostile, damage = close[c:GetID()], c:GetDamage()
     if hostile or damage > 0 then
-      local row = { id = c:GetID(), name = c:GetName(), hp = c:GetMaxHitPoints() - damage, max_hp = c:GetMaxHitPoints(),
+      local row = { id = c:GetID(), name = c:GetName(), hp = city_max_hit_points(c) - damage, max_hp = city_max_hit_points(c),
                     strength = math.floor(c:GetStrengthValue() / 100 + 0.5), garrison = false }
       pcall(function()
         local g = c:GetGarrisonedUnit()

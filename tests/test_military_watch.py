@@ -628,6 +628,14 @@ class VictoriesAllowedTests(unittest.TestCase):
                            {"comparable": False}, None, [], limit=8, include_rules=include_rules)
         return out
 
+    def test_an_older_rule_set_is_said_with_the_rules_and_brave_new_world_is_not(self):
+        base_game = {"rules": "the base game", "without": ["espionage", "religion", "trade_routes"]}
+        out = self.briefing({"rule_set": base_game})
+        self.assertEqual(out["rule_set"]["without"], ["espionage", "religion", "trade_routes"])
+        self.assertIn("older than Brave New World", out["rule_set"]["note"])
+        self.assertNotIn("rule_set", self.briefing({"rule_set": {"rules": "Brave New World"}}))
+        self.assertNotIn("rule_set", self.briefing({"rule_set": base_game}, include_rules=False))
+
     def test_the_briefing_that_carries_the_rules_names_the_victories_the_game_allows(self):
         self.assertEqual(self.briefing({"victories": ["DOMINATION"]})["victories_allowed"], ["DOMINATION"])
 

@@ -21,6 +21,9 @@ from harness.game import Game, RUNTIME_VERSION
 
 FAKE_GAME = """
 loadstring = loadstring or load
+-- the rule set, as harness/lua/runtime/rules.lua asks for it: a Brave New World game
+ContentType = { GAMEPLAY = 1 }
+ContentManager = { IsActive = function() return true end }
 __OUT = {}
 print = function(...)
   local t = {}
@@ -154,7 +157,7 @@ LUAC = shutil.which("luac5.4") or shutil.which("luac")
 # What the runtime may read as a global besides its own H: the game's API in the InGame state and Lua's builtins.
 # A new engine table is added here on purpose; a fragment's local that another fragment forgot to import is not.
 GAME_API = {
-    "AdvisorTypes", "ActivityTypes", "ButtonPopupTypes", "CityAIFocusTypes", "CommandTypes", "ContextPtr", "DiploUIStateTypes",
+    "AdvisorTypes", "ActivityTypes", "ButtonPopupTypes", "CityAIFocusTypes", "CommandTypes", "ContentManager", "ContentType", "ContextPtr", "DiploUIStateTypes",
     "DirectionTypes", "DomainTypes", "EndTurnBlockingTypes", "Events", "FaithPurchaseTypes", "FromUIDiploEventTypes",
     "Game", "GameDefines", "GameInfo", "GameInfoActions", "GameInfoTypes", "GameMessageTypes", "GameOptionTypes",
     "GameplayGameStateTypes", "InfluenceLevelTrend", "InfluenceLevelTypes", "Locale", "MajorCivApproachTypes", "Map",

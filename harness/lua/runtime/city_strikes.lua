@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_type, short = H._ns.info_type, H._ns.short
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- City bombard: Network.SendDoTask is the selection-free city-task path (cityview.lua /
 -- puppetcitypopup.lua). Do not UI.SelectCity -- that is the old worldview.lua CityBombard()
@@ -82,7 +83,7 @@ function H.plot_units(x, y, pid)
   local out = { ok = true, visible = true, units = units }
   if plot:IsCity() then
     local c = plot:GetPlotCity()
-    out.city = { name = c:GetName(), owner = c:GetOwner(), hp = c:GetMaxHitPoints() - c:GetDamage() }
+    out.city = { name = c:GetName(), owner = c:GetOwner(), hp = city_max_hit_points(c) - c:GetDamage() }
   end
   return out
 end

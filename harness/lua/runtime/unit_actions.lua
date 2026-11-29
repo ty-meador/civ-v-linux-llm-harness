@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local L, info_type, plain_text, short = H._ns.L, H._ns.info_type, H._ns.plain_text, H._ns.short
+local yields = H._ns.yields
 
 -- Interface-mode orders have MissionType=-1 in GameInfoActions. Read their mapping
 -- from InterfaceModes, and use the same target predicates as the stock highlights.
@@ -536,12 +537,12 @@ function H.available_unit_actions(unit_id, pid)
                     if type(turns) == "number" and turns > 0 and turns < 4000 then row.turns = turns end
                   end)
                   pcall(function()
-                    local delta, names = {}, { "food", "production", "gold", "science", "culture", "faith" }
-                    for i = 0, 5 do
-                      local with = pl:GetYieldWithBuild(bid, i, false, pid)
-                      local now = pl:CalculateYield(i)
+                    local delta = {}
+                    for _, yield in ipairs(yields()) do
+                      local with = pl:GetYieldWithBuild(bid, yield.id, false, pid)
+                      local now = pl:CalculateYield(yield.id)
                       local d = (with or 0) - (now or 0)
-                      if d ~= 0 then delta[names[i + 1]] = d end
+                      if d ~= 0 then delta[yield.key] = d end
                     end
                     if next(delta) then row.yield_delta = delta end
                   end)

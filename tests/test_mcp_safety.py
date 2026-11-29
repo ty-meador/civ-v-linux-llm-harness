@@ -13,6 +13,33 @@ from harness.client import Civ5
 from harness.action_lock import action_lock
 
 
+# The rule set a fake world is played by (harness/lua/runtime/rules.lua asks the game): Brave New World, the rule
+# set every test here was written for, with the six yields of that game. Most worlds assign GameInfo as a whole
+# table, in the same chunk that then calls the runtime, so the yields are put in at the assignment itself: GameInfo
+# is kept beside the globals and every `GameInfo = {...}` goes through __newindex. A test of an older rule set
+# names its own ContentManager and its own GameInfo.Yields, and keeps them.
+BRAVE_NEW_WORLD_RULES = """
+ContentType = { GAMEPLAY = 1 }
+ContentManager = { IsActive = function() return true end }
+local YIELD_ROWS = { { ID = 0, Type = 'YIELD_FOOD' }, { ID = 1, Type = 'YIELD_PRODUCTION' }, { ID = 2, Type = 'YIELD_GOLD' },
+                     { ID = 3, Type = 'YIELD_SCIENCE' }, { ID = 4, Type = 'YIELD_CULTURE' }, { ID = 5, Type = 'YIELD_FAITH' } }
+local function each_yield()
+  local i = 0
+  return function() i = i + 1; return YIELD_ROWS[i] end
+end
+local game_info
+setmetatable(_G, {
+  __index = function(_, name) if name == 'GameInfo' then return game_info end end,
+  __newindex = function(globals, name, value)
+    if name ~= 'GameInfo' then return rawset(globals, name, value) end
+    if type(value) == 'table' and value.Yields == nil then value.Yields = setmetatable({}, { __call = each_yield }) end
+    game_info = value
+  end,
+})
+GameInfo = {}   -- a world that names no GameInfo still has the yields
+"""
+
+
 class LuaRuntimeTests(unittest.TestCase):
     def setUp(self):
         library = ctypes.util.find_library("lua5.4")
@@ -33,6 +60,7 @@ class LuaRuntimeTests(unittest.TestCase):
         self.lua.luaL_openlibs(self.state)
         self.addCleanup(self.lua.lua_close, self.state)
         self.run_lua("Events={}; Game={GetActivePlayer=function() return 0 end, GetGameTurn=function() return 1 end}")
+        self.run_lua(BRAVE_NEW_WORLD_RULES)
         LuaRuntimeTests.load_runtime(self)   # explicit: some suites borrow setUp/run_lua without subclassing
 
     def load_runtime(self):

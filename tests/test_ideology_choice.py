@@ -178,14 +178,15 @@ assert(rows[2].civ == 'Venice' and rows[2].ideology == nil, 'no ideology yet, no
 """)
 
     def test_an_engine_without_ideologies_keeps_the_old_read(self):
-        """The available_policies mocks of the older tests (no PurchaseByLevel branch, no Teams) still answer."""
+        """A Gods & Kings game has no ideologies: the policies read says nothing of them, tenets included."""
         self.run_lua(r"""
+ContentManager = { IsActive = function(id) return id == '0E3751A1-F840-4e1b-9706-519BF484E59D' end }
 GameInfo = { PolicyBranchTypes = function() return function() end end, Policies = function() return function() end end }
 Players = { [0] = { GetJONSCulture = function() return 200 end, GetNextPolicyCost = function() return 1005 end,
   GetNumFreePolicies = function() return 0 end, IsPolicyBranchUnlocked = function() return false end,
   CanUnlockPolicyBranch = function() return false end } }
 local r = H.available_policies(0)
-assert(r.ideologies == nil and r.ideology == nil and r.ideology_choice_open == nil, H.json(r))
+assert(r.ideologies == nil and r.ideology == nil and r.ideology_choice_open == nil and r.free_tenets == nil, H.json(r))
 """)
 
 

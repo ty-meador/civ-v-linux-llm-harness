@@ -1,6 +1,7 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_id, info_type, move_denom = H._ns.info_id, H._ns.info_type, H._ns.move_denom
 local short, step_costs = H._ns.short, H._ns.step_costs
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- ActivityTypes by the engine's own names (raw ints otherwise mean nothing to a caller), the words units() reads
 -- through H.unit_activity. ACTIVITY_SLEEP is both a sleep and a fortify; `hold` (H.unit_hold_state) says which
@@ -833,7 +834,7 @@ function H.tactical_view(unit_id, pid, radius, detail)
         if q:IsCity() then
           local c = q:GetPlotCity()
           local row = { x = qx, y = qy, distance = d, name = c:GetName(), owner = label(c:GetOwner()),
-                        hp = c:GetMaxHitPoints() - c:GetDamage(), max_hp = c:GetMaxHitPoints() }
+                        hp = city_max_hit_points(c) - c:GetDamage(), max_hp = city_max_hit_points(c) }
           pcall(function() row.strength = c:GetStrengthValue() / 100 end)
           if sight.range > 0 then row.in_sight = los[qx .. "," .. qy] and true or false end
           if fire then row.in_fire_los = fire_los[qx .. "," .. qy] and true or false end

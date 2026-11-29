@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L, info_type, short = H._ns.L, H._ns.info_type, H._ns.short
+local L, has, info_type, short = H._ns.L, H._ns.has, H._ns.info_type, H._ns.short
 
 ---------------------------------------------------------------- snapshots
 -- Strategic resources as the top bar shows them to a human: only those the team has revealed, with the
@@ -663,6 +663,7 @@ end
 -- Tourism tooltip (toppanel.lua TourismTipHandler): great-work fill plus culture-victory progress
 -- when that victory type is on.
 function H.tourism_breakdown(pid)
+  if not has("tourism") then return nil end
   local p = Players[pid]
   local function n(fn)
     local ok, v = pcall(fn)
@@ -689,6 +690,7 @@ end
 
 -- Faith tooltip (toppanel.lua FaithTipHandler). Next-prophet threshold is also on religion_overview.
 function H.faith_breakdown(pid)
+  if not has("religion") then return nil end
   local p = Players[pid]
   local function n(fn)
     local ok, v = pcall(fn)
@@ -713,7 +715,9 @@ function H.player_summary(pid)
   local p = Players[pid]
   local research = p:GetCurrentResearch()
   local era = GameInfo.Eras[p:GetCurrentEra()]
-  local trade_gate = H.trade_unit_gate(p)      -- can any city train a Caravan / Cargo Ship now, and the engine's sentence if not
+  -- can any city train a Caravan / Cargo Ship now, and the engine's sentence if not
+  local trade_gate = has("trade_routes") and H.trade_unit_gate(p) or {}
+  local religion, trade_routes = has("religion"), has("trade_routes")
   return {
     id = pid, name = p:GetName(), civ = p:GetCivilizationShortDescription(), leader = L(GameInfo.Leaders[p:GetLeaderType()].Description),
     human = p:IsHuman(), alive = p:IsAlive(), turn_active = p:IsTurnActive(), team = p:GetTeam(), score = p:GetScore(),
@@ -721,20 +725,20 @@ function H.player_summary(pid)
     research = research >= 0 and short(info_type(GameInfo.Technologies, research)) or nil,
     research_turns_left = research >= 0 and p:GetResearchTurnsLeft(research, true) or nil,
     culture = p:GetJONSCulture(), culture_per_turn = p:GetTotalJONSCulturePerTurn(), next_policy_cost = p:GetNextPolicyCost(),
-    faith = p:GetFaith(), faith_per_turn = p:GetTotalFaithPerTurn(),
+    faith = religion and p:GetFaith() or nil, faith_per_turn = religion and p:GetTotalFaithPerTurn() or nil,
     happiness = p:GetExcessHappiness(), golden_age_turns = p:GetGoldenAgeTurns(), era = era and short(era.Type),
     golden_age_progress = (p.GetGoldenAgeProgressMeter and p:GetGoldenAgeProgressMeter()) or nil,
     golden_age_threshold = (p.GetGoldenAgeProgressThreshold and p:GetGoldenAgeProgressThreshold()) or nil,
     num_cities = p:GetNumCities(), num_units = p:GetNumUnits(), military_might = p:GetMilitaryMight(),
-    trade_routes_used = p.GetNumInternationalTradeRoutesUsed and p:GetNumInternationalTradeRoutesUsed() or nil,
-    trade_routes_available = p.GetNumInternationalTradeRoutesAvailable and p:GetNumInternationalTradeRoutesAvailable() or nil,
+    trade_routes_used = trade_routes and p:GetNumInternationalTradeRoutesUsed() or nil,
+    trade_routes_available = trade_routes and p:GetNumInternationalTradeRoutesAvailable() or nil,
     -- trade units queued in any city count against the training gate (H.trade_unit_count, runtime v252)
-    trade_units_queued = H.trade_unit_count(p).queued,
+    trade_units_queued = trade_routes and H.trade_unit_count(p).queued or nil,
     -- the second gate (H.trade_unit_gate, runtime v253): {caravan=bool, cargo_ship=bool} and the engine's reasons
     trade_units_trainable = trade_gate.trainable,
     trade_units_refused = trade_gate.engine_reason,
-    idle_trade_units = H.idle_trade_units(p, pid),
-    idle_spies = H.idle_spies(pid),
+    idle_trade_units = trade_routes and H.idle_trade_units(p, pid) or nil,
+    idle_spies = has("espionage") and H.idle_spies(pid) or nil,
     turn = Game.GetGameTurn(), year = Game.GetGameTurnYear(),
     strategic_resources = H.strategic_resources(pid),
     luxuries = H.luxuries(pid),

@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L, plain_key, plain_text = H._ns.L, H._ns.plain_key, H._ns.plain_text
+local L, is_original_major_capital, plain_key, plain_text = H._ns.L, H._ns.is_original_major_capital, H._ns.plain_key, H._ns.plain_text
 
 -- Public Victory Progress and Global Relations reads. No unmet player rows or
 -- city coordinates from unrevealed plots; wonder locations require current sight.
@@ -17,7 +17,7 @@ function H.domination_progress(pid)
     local p = Players[i]
     if p and (i == pid or team:IsHasMet(p:GetTeam())) and p:IsAlive() then
       for c in p:Cities() do
-        if c:IsOriginalMajorCapital() then
+        if is_original_major_capital(c) then
           local row = by_id[c:GetOriginalOwner()]
           if row then
             row.owner, row.owner_civ, row.city = i, p:GetCivilizationShortDescription(), c:GetName()

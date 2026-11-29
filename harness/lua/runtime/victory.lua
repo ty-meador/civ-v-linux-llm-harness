@@ -2,6 +2,8 @@
 -- out of the number needed, and tourism) and its influence tab, where any met civ can be selected to see its
 -- influence level on every other living major; civs we have not met show as "unknown", as they do there.
 -- Live t444: "Venice only needs ... 2 more civilizations to win a Culture Victory" with no way to see which.
+local city_max_hit_points, has = H._ns.city_max_hit_points, H._ns.has
+local is_original_major_capital = H._ns.is_original_major_capital
 function H.culture_overview(pid)
   local me = Players[pid]
   local myTeam = Teams[me:GetTeam()]
@@ -72,7 +74,8 @@ function H.culture_threats(pid)
   local out = {}
   -- v346: no Culture victory, no threat of one (live 2026-11-23, a duel with only Domination on: the briefing
   -- warned of the Huns' culture_victory_threat for sixty turns).
-  if not H.victory_allowed("VICTORY_CULTURAL") then return out end
+  -- Before Brave New World a Culture victory is won by social policies, and no rival's progress is a threat read here.
+  if not (H.victory_allowed("VICTORY_CULTURAL") and has("tourism")) then return out end
   local ok, cv = pcall(H.culture_overview, pid)
   if not ok or type(cv) ~= "table" then return out end
   for _, row in ipairs(cv.civs or {}) do
@@ -109,7 +112,7 @@ function H.victory_watch(pid)
     return i ~= pid and q and q:IsAlive() and not q:IsMinorCiv() and q:GetTeam() ~= myTeamId
   end
   local function met(i) return myTeam:IsHasMet(Players[i]:GetTeam()) end
-  if allowed("VICTORY_CULTURAL") then
+  if allowed("VICTORY_CULTURAL") and has("tourism") then
     local ok, cv = pcall(H.culture_overview, pid)
     for _, row in ipairs(ok and type(cv) == "table" and cv.civs or {}) do
       if rival(row.player) and type(row.needed) == "number" and type(row.influential_on) == "number" and row.needed > 0 then
@@ -155,8 +158,9 @@ function H.victory_watch(pid)
   end
   if allowed("VICTORY_DIPLOMATIC") then
     pcall(function()
-      if not (Game.IsUnitedNationsActive and Game.IsUnitedNationsActive()) then return end
-      if not (Game.GetNumActiveLeagues and Game.GetNumActiveLeagues() > 0) then return end
+      if not has("world_congress") then return end   -- the older rule sets' United Nations has no delegates to count
+      if not Game.IsUnitedNationsActive() then return end
+      if Game.GetNumActiveLeagues() == 0 then return end
       local league = Game.GetActiveLeague()
       local needed = Game.GetVotesNeededForDiploVictory()
       if not league or type(needed) ~= "number" or needed <= 0 then return end
@@ -288,7 +292,7 @@ function H.only_victory(pid)
         local city = plot and plot:IsVisible(team, false) and plot:GetPlotCity()
         if city then
           c.in_sight = true
-          c.hp, c.max_hp = city:GetMaxHitPoints() - city:GetDamage(), city:GetMaxHitPoints()
+          c.hp, c.max_hp = city_max_hit_points(city) - city:GetDamage(), city_max_hit_points(city)
           c.strength = math.floor(city:GetStrengthValue() / 100 + 0.5)
           local n = 0
           for u in Players[city:GetOwner()]:Units() do
@@ -352,7 +356,7 @@ function H.victory_progress(pid)
         local q = Players[i]
         if q:IsAlive() then
           local held = 0
-          for city in q:Cities() do if city:IsOriginalMajorCapital() then held = held + 1 end end
+          for city in q:Cities() do if is_original_major_capital(city) then held = held + 1 end end
           row.own_capital = q:IsHasLostCapital() and "lost" or "held"
           row.original_capitals_held = held
         end
@@ -389,7 +393,8 @@ function H.victory_progress(pid)
     end)
   end
 
-  if allowed("VICTORY_CULTURAL") then
+  -- Before Brave New World a Culture victory is won by social policies; that progress is not read here yet.
+  if allowed("VICTORY_CULTURAL") and has("tourism") then
     pcall(function()
       local cv = H.culture_overview(pid)
       for _, c in ipairs(cv.civs or {}) do
@@ -403,15 +408,18 @@ function H.victory_progress(pid)
   if allowed("VICTORY_DIPLOMATIC") then
     pcall(function()
       local needed = Game.GetVotesNeededForDiploVictory()
-      local world_congress = Game.GetNumActiveLeagues and Game.GetNumActiveLeagues() > 0
-      local league = world_congress and Game.GetActiveLeague() or nil
-      local united_nations = league ~= nil and Game.IsUnitedNationsActive and Game.IsUnitedNationsActive() or false
+      out.needs.delegates = needed
+      if not has("world_congress") then
+        out.needs.diplomatic = needed .. " votes in a United Nations vote; there is none before the United Nations is built"
+        return
+      end
+      local league = Game.GetNumActiveLeagues() > 0 and Game.GetActiveLeague() or nil
+      local united_nations = league ~= nil and Game.IsUnitedNationsActive()
       if league then
         for i, row in pairs(by_player) do
           if Players[i]:IsAlive() and league:IsMember(i) then row.delegates = league:CalculateStartingVotesForMember(i) end
         end
       end
-      out.needs.delegates = needed
       if united_nations then
         local turns = league:GetTurnsUntilVictorySession()
         if turns and turns < 999 then out.needs.turns_until_world_leader_vote = turns end

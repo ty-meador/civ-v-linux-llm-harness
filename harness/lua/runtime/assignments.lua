@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_type, move_denom, require_revealed_plot, short = H._ns.info_type, H._ns.move_denom, H._ns.require_revealed_plot, H._ns.short
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- Whether unit type `new` (short, "SWORDSMAN") is what `old` ("WARRIOR") upgrades to: Unit_ClassUpgrades names
 -- the class. An upgrade gives the unit a new id on the same plot, so this is how an assignment finds it again.
@@ -96,7 +97,7 @@ function H.assignment_facts(pid, spec)
     if c then
       row.name, row.x, row.y, row.pop = c:GetName(), c:GetX(), c:GetY(), c:GetPopulation()
       pcall(function() row.founded = c:GetGameTurnFounded() end)
-      row.hp, row.max_hp = c:GetMaxHitPoints() - c:GetDamage(), c:GetMaxHitPoints()
+      row.hp, row.max_hp = city_max_hit_points(c) - c:GetDamage(), city_max_hit_points(c)
       row.hostile = nearest_hostile(row.x, row.y)
       if r.buildings then
         row.has = {}

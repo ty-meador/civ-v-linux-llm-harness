@@ -1,5 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local info_type, short = H._ns.info_type, H._ns.short
+local city_max_hit_points = H._ns.city_max_hit_points
 
 -- The pre-commit numbers the game shows when a human hovers a melee attack (EnemyUnitPanel.lua's
 -- formula, bIncludeRand=false: the expected damage, the real roll varies around it). Live-audited
@@ -71,7 +72,7 @@ function H.melee_city_preview(u, c)
     out.my_strength, out.their_strength = mine / 100, theirs / 100
     support = melee_fire_support_damage(u, c:GetOwner(), plot)
     out.fire_support_damage = support
-    out.expected_damage_dealt = math.min(c:GetMaxHitPoints(),
+    out.expected_damage_dealt = math.min(city_max_hit_points(c),
       u:GetCombatDamage(mine, theirs, u:GetDamage() + support, false, false, true))
     out.expected_damage_taken = math.min(GameDefines.MAX_HIT_POINTS,
       u:GetCombatDamage(theirs, mine, c:GetDamage(), false, true, false) + support)
@@ -101,7 +102,7 @@ function H.ranged_preview(u, t, c)
   -- A clamp that cannot be read leaves the raw number rather than losing it.
   pcall(function()
     local my_max = GameDefines.MAX_HIT_POINTS
-    local their_max = c and c:GetMaxHitPoints() or my_max
+    local their_max = c and city_max_hit_points(c) or my_max
     if out.expected_damage_dealt then out.expected_damage_dealt = math.min(their_max, out.expected_damage_dealt) end
     if out.expected_damage_taken then out.expected_damage_taken = math.min(my_max, out.expected_damage_taken) end
   end)
@@ -136,7 +137,7 @@ function H.ranged_target_info(u, plot, pid)
   if not plot:IsVisible(team, false) then return {} end
   local c = H.enemy_city_at(plot, pid)
   if c then
-    return { city = c:GetName(), owner = c:GetOwner(), hp = c:GetMaxHitPoints() - c:GetDamage(),
+    return { city = c:GetName(), owner = c:GetOwner(), hp = city_max_hit_points(c) - c:GetDamage(),
       preview = H.ranged_preview(u, nil, c) }
   end
   for i = 0, plot:GetNumUnits() - 1 do
@@ -171,7 +172,7 @@ function H.melee_targets(u, pid)
       end
       if c then
         out[#out + 1] = { x = q:GetX(), y = q:GetY(), city = c:GetName(), owner = c:GetOwner(),
-                          hp = c:GetMaxHitPoints() - c:GetDamage(), how = "order(to='unit', action='move') onto this plot assaults the city",
+                          hp = city_max_hit_points(c) - c:GetDamage(), how = "order(to='unit', action='move') onto this plot assaults the city",
                           preview = H.melee_city_preview(u, c) }
       end
     end
@@ -350,7 +351,7 @@ function H.attack_before(unit_id, x, y, pid)
   local c = u and H.enemy_city_at(Map.GetPlot(x, y), pid)
   if c then
     return { seq = H.event_seq, attack = true, city = true, def_player = c:GetOwner(), def_unit = -1,
-             def_hp = c:GetMaxHitPoints() - c:GetDamage(), my_hp = u:GetCurrHitPoints(),
+             def_hp = city_max_hit_points(c) - c:GetDamage(), my_hp = u:GetCurrHitPoints(),
              air = air, interception = air and H.interception_before(u, Map.GetPlot(x, y), nil, pid) or nil,
              defender = { city = c:GetName(), owner = H.owner_label(c:GetOwner(), pid), x = x, y = y } }
   end
@@ -378,7 +379,7 @@ function H.city_attack_after(unit_id, x, y, pid)
   local pl = Map.GetPlot(x, y)
   local c = pl and pl:GetPlotCity()
   if c and c:GetOwner() == pid then out.city_captured = true
-  elseif c then out.def_hp = c:GetMaxHitPoints() - c:GetDamage() end
+  elseif c then out.def_hp = city_max_hit_points(c) - c:GetDamage() end
   return out
 end
 
