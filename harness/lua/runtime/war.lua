@@ -1,5 +1,7 @@
--- BUTTONPOPUP_CITY_CAPTURED (popupsgeneric/puppetcitypopup.lua): Data1 city, Data2 gold, Data3 culture,
--- Data4 great works, Data5 player to liberate (-1 none), Option1 minor-civ buyout. Buttons: Liberate
+local city_capture_fields, has, may_not_annex = H._ns.city_capture_fields, H._ns.has, H._ns.may_not_annex
+
+-- BUTTONPOPUP_CITY_CAPTURED (popupsgeneric/puppetcitypopup.lua): Data1 the city, then the gold, the culture, the
+-- Great Works and the player to liberate (-1 none) at the numbers of the game's rule set (rules.lua). Buttons: Liberate
 -- (Network.SendLiberateMinor), Annex (TASK_ANNEX_PUPPET, hidden by MayNotAnnex), Puppet (TASK_CREATE_PUPPET),
 -- Raze (TASK_RAZE behind CanRaze); tooltips carry the unhappiness delta and GetWarmongerPreviewString.
 function H.city_capture_popup(pid)
@@ -13,20 +15,24 @@ function H.city_capture_options(pid)
   local p = Players[pid]
   local c = p:GetCityByID(info.data1)
   if not c then return { ok = false, err = "captured city not found" } end
+  local fields = city_capture_fields(info)
   local prev = c:GetPreviousOwner()
   local base = p:GetUnhappiness()
   local annex = p:GetUnhappinessForecast(c, nil) - base
-  if info.option1 then annex = p:GetUnhappinessForecast(nil, c) - base end
+  if fields.city_state_bought_out then annex = p:GetUnhappinessForecast(nil, c) - base end
   local puppet = p:GetUnhappinessForecast(nil, c) - base
-  local war = (prev ~= -1 and info.option2) and p:GetWarmongerPreviewString(prev) or nil
+  -- by_conquest is Brave New World's, and so is the warmonger preview its buttons carry
+  local war = (prev ~= -1 and fields.by_conquest) and p:GetWarmongerPreviewString(prev) or nil
   local out = { ok = true, city = { id = c:GetID(), name = c:GetName(), x = c:GetX(), y = c:GetY(), pop = c:GetPopulation() },
-                gold = info.data2, culture = info.data3, great_works = info.data4,
+                gold = fields.gold, culture = fields.culture, great_works = fields.great_works,
                 happiness_now = p:GetExcessHappiness(), options = {} }
-  if info.data5 and info.data5 ~= -1 then
-    out.options[#out.options + 1] = { choice = "liberate", to = Players[info.data5]:GetName(),
-                                      effect = p:GetLiberationPreviewString(info.data5) }
+  local liberated = fields.liberated_player
+  if liberated and liberated ~= -1 then
+    out.options[#out.options + 1] = { choice = "liberate", to = Players[liberated]:GetName(),
+                                      -- the button's preview of the liberation's effect came with Brave New World
+                                      effect = p.GetLiberationPreviewString and p:GetLiberationPreviewString(liberated) or nil }
   end
-  if not p:MayNotAnnex() then
+  if not may_not_annex(p) then
     out.options[#out.options + 1] = { choice = "annex", unhappiness = annex, warmonger = war }
   end
   out.options[#out.options + 1] = { choice = "puppet", unhappiness = puppet, warmonger = war }
@@ -46,7 +52,7 @@ function H.choose_city_capture(choice, pid)
   local info = H.city_capture_popup(pid)
   local id = info.data1
   if choice == "liberate" then
-    Network.SendLiberateMinor(info.data5, id)
+    Network.SendLiberateMinor(city_capture_fields(info).liberated_player, id)
   else
     local task = ({ annex = TaskTypes.TASK_ANNEX_PUPPET, puppet = TaskTypes.TASK_CREATE_PUPPET, raze = TaskTypes.TASK_RAZE })[choice]
     Network.SendDoTask(id, task, -1, -1, false, false, false, false)
@@ -67,7 +73,10 @@ function H.war_consequences(other, pid)
                 can_declare_war = team:CanDeclareWar(o:GetTeam()) }
   if not o:IsMinorCiv() then
     out.declaration_of_friendship = p:IsDoF(other)
-    if out.declaration_of_friendship then out.dof_turns_left = GameDefines.DOF_EXPIRATION_TIME - p:GetDoFCounter(other) end
+    -- how long a friendship has run is a call of Brave New World's player
+    if out.declaration_of_friendship and p.GetDoFCounter then
+      out.dof_turns_left = GameDefines.DOF_EXPIRATION_TIME - p:GetDoFCounter(other)
+    end
     out.we_denounced_them = p:IsDenouncedPlayer(other)
     out.they_denounced_us = o:IsDenouncedPlayer(pid)
     out.allied_city_states = {}
@@ -87,15 +96,17 @@ function H.war_consequences(other, pid)
     end
     out.we_protect_it = p:IsProtectingMinor(other)
   end
-  out.trade_routes_lost = {}
-  for _, v in ipairs(p:GetTradeRoutes()) do
-    if v.ToID == other then
-      out.trade_routes_lost[#out.trade_routes_lost + 1] = { ours = true, from = v.FromCityName, to = v.ToCityName }
+  if has("trade_routes") then
+    out.trade_routes_lost = {}
+    for _, v in ipairs(p:GetTradeRoutes()) do
+      if v.ToID == other then
+        out.trade_routes_lost[#out.trade_routes_lost + 1] = { ours = true, from = v.FromCityName, to = v.ToCityName }
+      end
     end
-  end
-  for _, v in ipairs(p:GetTradeRoutesToYou()) do
-    if v.FromID == other then
-      out.trade_routes_lost[#out.trade_routes_lost + 1] = { ours = false, from = v.FromCityName, to = v.ToCityName }
+    for _, v in ipairs(p:GetTradeRoutesToYou()) do
+      if v.FromID == other then
+        out.trade_routes_lost[#out.trade_routes_lost + 1] = { ours = false, from = v.FromCityName, to = v.ToCityName }
+      end
     end
   end
   out.note = "running deals with this player end as well (see their trade screen)"

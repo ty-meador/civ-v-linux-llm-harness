@@ -86,6 +86,41 @@ local function is_original_major_capital(city)
   return city:IsOriginalCapital() and first_owner ~= nil and not first_owner:IsMinorCiv()
 end
 
+-- One item of a deal as Deal:GetNextItem gives it, in Brave New World's order whatever the rule set. Before
+-- Brave New World an item has six values (the game's own tradelogic.lua: type, duration, final turn, two data
+-- values, the giver); Brave New World put a third data value and a flag before the giver, for a vote in the World
+-- Congress. Read as eight in a base-game game the giver was nil, and every item was the other side's (live
+-- 2026-11-29, Rise of the Mongols: both halves of an exchange of open borders came "from" Jin).
+local function next_deal_item(deal)
+  if rule_set() == BRAVE_NEW_WORLD then return deal:GetNextItem() end
+  local item_type, duration, final_turn, data1, data2, giver = deal:GetNextItem()
+  return item_type, duration, final_turn, data1, data2, nil, nil, giver
+end
+
+-- Whether a player may not annex a city. Only Venice may not, and Venice came with Brave New World: before it a
+-- player has no call that says so.
+local function may_not_annex(player)
+  return rule_set() == BRAVE_NEW_WORLD and player:MayNotAnnex()
+end
+
+-- What the captured-city popup carries, by name. Its numbered fields moved with the rule sets (each game's own
+-- puppetcitypopup.lua): the base game has the gold and the player a liberation would give the city back to; Gods
+-- & Kings put the culture before that player and added the city-state bought out; Brave New World put the Great
+-- Works before the player again and added whether the city was taken by conquest. Read by Brave New World's
+-- numbers in an older game, a liberation was never offered and the player's id stood under another name.
+local function city_capture_fields(popup)
+  local rules = rule_set()
+  if rules == BRAVE_NEW_WORLD then
+    return { gold = popup.data2, culture = popup.data3, great_works = popup.data4, liberated_player = popup.data5,
+             city_state_bought_out = popup.option1, by_conquest = popup.option2 }
+  end
+  if rules == GODS_AND_KINGS then
+    return { gold = popup.data2, culture = popup.data3, liberated_player = popup.data4,
+             city_state_bought_out = popup.option1 }
+  end
+  return { gold = popup.data2, liberated_player = popup.data3 }
+end
+
 -- The entries that are a system's own screen or order. One that only carries a part of the system inside a wider
 -- read is not here: it asks `has` and leaves the part out. The names are keys and not strings because no string
 -- of the runtime may name one of the old tools (tests/test_runtime_words.py), and many entries carry such a name.
@@ -132,8 +167,11 @@ function H.rule_set_facts()
   return { rules = RULE_SET_NAMES[rule_set()], without = (#absent > 0) and absent or nil }
 end
 
+H._ns.city_capture_fields = city_capture_fields
 H._ns.city_max_hit_points = city_max_hit_points
 H._ns.has = has
 H._ns.is_original_major_capital = is_original_major_capital
+H._ns.may_not_annex = may_not_annex
+H._ns.next_deal_item = next_deal_item
 H._ns.no_system = no_system
 H._ns.yields = yields

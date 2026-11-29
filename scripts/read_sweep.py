@@ -12,6 +12,8 @@ through the tools themselves, on the game's own units, cities and civilizations,
   refused   `ok: false` with a reason a player can act on (a system this game does not have, nothing to list)
   FAILED    the reply carries a Lua error, or the tool raised: a defect
 
+The sweep stops at the first row answered by a tuner that has lost the game (exit status 2).
+
 Each row is written to the log before it is sent, so when the game process dies the log's last line names the
 read that killed it (a native call given what the rule set does not have: logs/boards has the 2026-11-29 case).
 Exit status 1 when a row failed.
@@ -33,6 +35,8 @@ from harness.surface import vocabulary as V  # noqa: E402
 
 # A Lua error as the tuner reports it ("Runtime Error: empire.lua:57: attempt to call method 'GetFaith'").
 LUA_ERROR = re.compile(r"Runtime Error|\.lua:\d+:|attempt to (call|index|compare|perform|concatenate)")
+# The words of a tuner that no longer reaches the game: the process is gone, and the row before is what killed it.
+GAME_GONE = re.compile(r"not reachable|game connection lost|Connection refused")
 MAJORS_READ = 2      # civilizations whose three views are read
 UNITS_PER_TYPE = 1   # one unit of each type is enough: the reads differ by type, not by unit
 
@@ -63,9 +67,9 @@ def rows_for(units: list[dict], cities: list[dict], civs: list[dict]) -> list[tu
             elif what == "city":
                 rows += [("state", {**base, "id": city["id"]}) for city in cities[:1]]
             elif what == "civ":
-                rows += [("state", {**base, "id": civ["player_id"]}) for civ in majors]
+                rows += [("state", {**base, "id": civ["id"]}) for civ in majors]
             elif what == "city_state":
-                rows += [("state", {**base, "id": civ["player_id"]}) for civ in minors]
+                rows += [("state", {**base, "id": civ["id"]}) for civ in minors]
             elif what == "map" and view in ("window", "grid"):
                 if centre:
                     rows.append(("state", {**base, "x": centre["x"], "y": centre["y"], "radius": 3}))
@@ -129,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
             log.write(text + "\n")
             log.flush()
             kind, why = run_row(tools, tool, args)
+            if GAME_GONE.search(why):
+                log.write(f"  THE GAME IS GONE {why}\n")
+                print(f"the game is gone at: {text}\n         {why}\n(the log's row before a first loss is the read that took it down)")
+                return 2
             counts[kind] += 1
             log.write(f"  {kind} {why}\n")
             if kind != "ok":

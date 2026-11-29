@@ -1,6 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local FOCUS_IDS, city_focus_name = H._ns.FOCUS_IDS, H._ns.city_focus_name
-local has, no_system = H._ns.has, H._ns.no_system
+local has, may_not_annex, no_system = H._ns.has, H._ns.may_not_annex, H._ns.no_system
 
 local function own_city(city_id, pid)
   if Game.GetActivePlayer() ~= pid then
@@ -32,7 +32,7 @@ function H.puppet_guard(c, what)
   local out = { ok = false, puppet = true }
   -- Venice may not annex (GitLab #15, live Doge t215): its way out is the purchase list, not city_task.
   local venice = false
-  pcall(function() venice = Players[c:GetOwner()]:MayNotAnnex() end)
+  pcall(function() venice = may_not_annex(Players[c:GetOwner()]) end)
   if venice then
     out.err = "puppet cities " .. (what or "are run by the AI") .. "; Venice cannot annex -- buy here with order(to='city', action='purchase') (state(what='city', view='production') lists the prices)"
   else
@@ -138,7 +138,7 @@ function H.city_task(city_id, action, pid)
   local p = Players[pid]
   if action == "annex" then
     if not c:IsPuppet() then return { ok = false, err = "city is not a puppet" } end
-    if p.MayNotAnnex and p:MayNotAnnex() then return { ok = false, err = "this civ cannot annex (Venice)" } end
+    if may_not_annex(p) then return { ok = false, err = "this civ cannot annex (Venice)" } end
     Network.SendDoTask(c:GetID(), TaskTypes.TASK_ANNEX_PUPPET, -1, -1, false, false, false, false)
   elseif action == "raze" then
     if c:IsCapital() then return { ok = false, err = "cannot raze a capital" } end
@@ -422,7 +422,7 @@ function H.purchase_cost(city_id, order, item, yield_type, pid)
     elseif order == "ORDER_CONSTRUCT" and city:IsHasBuilding(id) then
       out.reason = "already built in this city"  -- live t431: Nanjing's Spaceship Factory, read as 'cannot be bought here at all'
     elseif city.IsPuppet and city:IsPuppet()
-           and not (buyer.MayNotAnnex and buyer:MayNotAnnex()) then
+           and not may_not_annex(buyer) then
       -- The purchase screen does not open for a puppet at all: productionpopup.lua returns early on IsPuppet()
       -- unless the player MayNotAnnex() (Venice). So the engine has no tooltip to offer either -- live t205.
       out.reason = "this city is a puppet: the purchase screen does not open for puppets (annex it to buy here)"

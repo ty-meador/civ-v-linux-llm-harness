@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local L, has = H._ns.L, H._ns.has
+local L, has, may_not_annex = H._ns.L, H._ns.has, H._ns.may_not_annex
 
 function H.available_production(city_id, pid)
   local city = Players[pid]:GetCityByID(city_id)
@@ -13,7 +13,7 @@ function H.available_production(city_id, pid)
   local venice = false
   if puppet then
     local p = Players[pid]
-    if not (p and p.MayNotAnnex and p:MayNotAnnex()) then return puppet end
+    if not (p and may_not_annex(p)) then return puppet end
     venice = true
   end
   local items = {}

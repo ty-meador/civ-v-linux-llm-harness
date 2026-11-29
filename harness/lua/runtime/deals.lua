@@ -1,5 +1,5 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local info_type, plain_text, short = H._ns.info_type, H._ns.plain_text, H._ns.short
+local info_type, next_deal_item, plain_text, short = H._ns.info_type, H._ns.next_deal_item, H._ns.plain_text, H._ns.short
 
 -- Deals go through the real trade screen from Python (Game.propose_deal drives LeaderHeadRoot.OnTrade,
 -- tradelogic.lua's pocket handlers and OnPropose). There is no headless path here any more: the one that
@@ -26,7 +26,7 @@ function H.deal_items(deal, pid)
   pcall(function() other = deal.GetOtherPlayer and deal:GetOtherPlayer(pid) or nil end)
   if type(other) ~= "number" or other < 0 then other = nil end
   deal:ResetIterator()
-  local itemType, duration, finalTurn, data1, data2, data3, flag1, fromPlayer = deal:GetNextItem()
+  local itemType, duration, finalTurn, data1, data2, data3, flag1, fromPlayer = next_deal_item(deal)
   local turn = Game and Game.GetGameTurn and Game.GetGameTurn() or nil
   while itemType ~= nil do
     local name = H.enum_name("TradeableItems", TradeableItems, itemType)
@@ -134,7 +134,7 @@ function H.deal_items(deal, pid)
       end
     end
     items[#items + 1] = e
-    itemType, duration, finalTurn, data1, data2, data3, flag1, fromPlayer = deal:GetNextItem()
+    itemType, duration, finalTurn, data1, data2, data3, flag1, fromPlayer = next_deal_item(deal)
   end
   return items
 end

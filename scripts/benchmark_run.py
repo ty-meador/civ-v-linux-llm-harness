@@ -111,7 +111,9 @@ local out = {turn = Game.GetGameTurn(), state = Game.GetGameState(), winner = Ga
   build = UI and UI.GetVersionInfo and UI.GetVersionInfo() or "", slots = {}, players = {}}
 local v = Game.GetVictory()
 if v ~= nil and v >= 0 and GameInfo.Victories[v] then out.victory = GameInfo.Victories[v].Type end
-local league = Game.GetNumActiveLeagues() > 0 and Game.GetActiveLeague() or nil
+-- A game on an older rule set (a scenario of the base game or of Gods & Kings) has no World Congress and no
+-- tourism, and no call for either: nobody has any, which these rows say as 0.
+local league = Game.GetNumActiveLeagues and Game.GetNumActiveLeagues() > 0 and Game.GetActiveLeague() or nil
 for i = 0, GameDefines.MAX_MAJOR_CIVS - 1 do
   out.slots[#out.slots + 1] = PreGame.GetSlotStatus(i)
   local p = Players[i]
@@ -129,7 +131,8 @@ for i = 0, GameDefines.MAX_MAJOR_CIVS - 1 do
       human = p:IsHuman(), team = p:GetTeam(), turn_active = p:IsTurnActive(), score = p:GetScore(), techs = techs, policies = policies, cities = p:GetNumCities(),
       population = p:GetTotalPopulation(), military = p:GetMilitaryMight(), land = p:GetNumPlots(),
       gold = p:GetGold(), science = p:GetScience(), happiness = p:GetExcessHappiness(), allies = allies,
-      delegates = league and league:CalculateStartingVotesForMember(i) or 0, tourism = p:GetTourism()}
+      delegates = league and league:CalculateStartingVotesForMember(i) or 0,
+      tourism = p.GetTourism and p:GetTourism() or 0}
   end
 end
 return out

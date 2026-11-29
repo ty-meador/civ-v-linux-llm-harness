@@ -73,6 +73,7 @@ city.GetNumSpecialistsInBuilding = function(_, id) return id == 11 and 2 or 0 en
 city.GetNumSpecialistsAllowedByBuilding = function(_, id) return id == 11 and 2 or 0 end
 local p = Players[0]
 p.GetCultureCityModifier = function() return 10 end
+p.MayNotAnnex = function() return false end
 p.GetCultureWonderMultiplier = function() return 33 end
 p.GetGreatPeopleRateModifier = function() return 0 end
 p.GetGreatScientistRateModifier = function() return 50 end

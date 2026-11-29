@@ -1,6 +1,6 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
 local L, info_type, plain_text, short = H._ns.L, H._ns.info_type, H._ns.plain_text, H._ns.short
-local has, yields = H._ns.has, H._ns.yields
+local has, may_not_annex, yields = H._ns.has, H._ns.may_not_annex, H._ns.yields
 local city_max_hit_points = H._ns.city_max_hit_points
 
 -- GetProductionTurnsLeft is INT_MAX for an empty queue and for a process (Wealth / Research).
@@ -568,7 +568,7 @@ function H.city_screen(city_id, pid)
       local ok, v = pcall(function() return c:GetWeLoveTheKingDayCounter() end)
       if ok and type(v) == "number" and v > 0 then return v end
     end)(),
-    can_annex = c:IsPuppet() and not (p.MayNotAnnex and p:MayNotAnnex()),
+    can_annex = c:IsPuppet() and not may_not_annex(p),
     can_raze = (not c:IsCapital()) and p.CanRaze and p:CanRaze(c) or false,
     can_unraze = c:IsRazing() or false,
   }

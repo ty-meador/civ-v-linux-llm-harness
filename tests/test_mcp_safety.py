@@ -1292,7 +1292,7 @@ class LuaRuntimeTests(unittest.TestCase):
         self.run_lua("""
         local city = { IsPuppet=function() return true end,
                        GetProductionNameKey=function() return 'TXT_KEY_UNIT_WORKER' end }
-        Players={[0]={GetCityByID=function() return city end}}
+        Players={[0]={GetCityByID=function() return city end, MayNotAnnex=function() return false end}}
         local r = H.available_production(1, 0)
         assert(r.ok == false and r.puppet == true and r.items == nil, 'a puppet lists no choices')
         assert(r.err:find('annex'), 'the refusal names the way out: ' .. tostring(r.err))

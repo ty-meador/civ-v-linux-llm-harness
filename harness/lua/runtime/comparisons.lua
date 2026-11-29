@@ -2,7 +2,8 @@
 local L, YIELD_SHORT, civ_type_of = H._ns.L, H._ns.YIELD_SHORT, H._ns.civ_type_of
 local class_defaults, flag_on, info_type = H._ns.class_defaults, H._ns.flag_on, H._ns.info_type
 local lists_by, plain_name, ref_each = H._ns.lists_by, H._ns.plain_name, H._ns.ref_each
-local has, short, str_or_nil, yields = H._ns.has, H._ns.short, H._ns.str_or_nil, H._ns.yields
+local has, may_not_annex, short = H._ns.has, H._ns.may_not_annex, H._ns.short
+local str_or_nil, yields = H._ns.str_or_nil, H._ns.yields
 
 -- Compact comparisons (#34): facts about a few caller-chosen candidates, side by side, in one read.
 -- Each H.compare_* returns engine answers (costs, turns, legality, yields) and static table rows
@@ -123,7 +124,7 @@ function CMP.unit_why(u, city, p, pid, team, units_for_class)
     why[#why + 1] = "obsolete: " .. CMP.tech_name(u.ObsoleteTech) .. " is researched"
   end
   if flag_on(u.Found) then
-    local ok, noannex = pcall(function() return p:MayNotAnnex() end)
+    local ok, noannex = pcall(may_not_annex, p)
     if ok and noannex then
       why[#why + 1] = "this civilization's trait forbids units that found cities (Traits.NoAnnexing, Venice)"
     end
@@ -466,7 +467,7 @@ function H.compare_production(city_id, items, pid, full)
   local puppet = H.city_production_guard(city)
   local venice = false
   if puppet then
-    local ok, v = pcall(function() return p:MayNotAnnex() end)
+    local ok, v = pcall(may_not_annex, p)
     if not (ok and v) then return puppet end
     venice = true
   end
@@ -482,7 +483,7 @@ function H.compare_production(city_id, items, pid, full)
     out.purchase_only = true
     out.producing = H.L(city:GetProductionNameKey())
   end
-  local ok_noannex, noannex = pcall(function() return p:MayNotAnnex() end)
+  local ok_noannex, noannex = pcall(may_not_annex, p)
   if ok_noannex and noannex then
     out.restrictions = { "Venice (Traits.NoAnnexing): cannot train units that found cities or annex puppets; puppets may be bought in, never directed" }
   end

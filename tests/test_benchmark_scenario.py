@@ -221,7 +221,7 @@ class Hosting(unittest.TestCase):
 
     def test_a_scenario_with_no_pick_is_started_as_its_screen_has_it(self):
         g = FakeGame([])
-        mongols = {**benchmark_scenario.scenario_of("mongols"), "rules": benchmark_scenario.PLAYABLE_RULES}
+        mongols = benchmark_scenario.scenario_of("mongols")
         made = benchmark_scenario.host(g, mongols, None, self.kept, self.benchmarks, self.assets, save_game=self.save_game)
         self.assertEqual(made, ["scenario-mongols-king"])
         self.assertEqual([sent[1] for sent in g.sent if sent[0] == "start"], [None])
@@ -240,18 +240,21 @@ class TheCommand(unittest.TestCase):
         self.assertIn("mongols: Rise of the Mongols, on the base game, 100 turns, won by goal", out)
         self.assertIn("scrambleforafrica: Scramble for Africa, on Brave New World, 100 turns, won by points", out)
 
-    def test_a_scenario_the_harness_cannot_read_is_not_hosted(self):
-        """Live 2026-11-28, Rise of the Mongols: the briefing failed on a call Gods & Kings adds, and the read of
-        the units after it took the game down. A save nobody can be given is no benchmark."""
-        with mock.patch("harness.game.Game", side_effect=AssertionError("the game was asked")):
-            for key in ("mongols", "fallofrome"):
-                code, _out, err = self.run_main("--host", key)
-                self.assertEqual(code, 2)
-                self.assertIn("without Brave New World", err)
+    def test_a_scenario_on_rules_the_harness_cannot_read_is_not_hosted(self):
+        """Until 2026-11-29 that was every scenario without Brave New World (live 2026-11-28, Rise of the Mongols: the
+        briefing failed, and the read of the units after it took the game down). A save nobody can be given is no
+        benchmark, so a rule set the runtime does not know is still refused before the game is asked anything."""
+        unreadable = {**benchmark_scenario.scenario_of("mongols"), "rules": "rules of a fourth kind"}
+        with mock.patch("harness.game.Game", side_effect=AssertionError("the game was asked")), \
+                mock.patch.object(benchmark_scenario, "scenario_of", return_value=unreadable):
+            code, _out, err = self.run_main("--host", "mongols")
+        self.assertEqual(code, 2)
+        self.assertIn("runs on rules of a fourth kind, which the harness cannot read", err)
 
-    def test_the_scenarios_hosted_are_the_ones_on_brave_new_world(self):
-        playable = [s["key"] for s in benchmark_scenario.SCENARIOS if s["rules"] == benchmark_scenario.PLAYABLE_RULES]
-        self.assertEqual(playable, ["newworlddeluxe", "civilwar", "scrambleforafrica"])
+    def test_every_scenario_runs_on_rules_the_harness_reads(self):
+        self.assertEqual([s["key"] for s in benchmark_scenario.SCENARIOS if s["rules"] not in benchmark_scenario.PLAYABLE_RULES], [])
+        by_rules = {rules: sum(1 for s in benchmark_scenario.SCENARIOS if s["rules"] == rules) for rules in benchmark_scenario.PLAYABLE_RULES}
+        self.assertEqual(by_rules, {"the base game": 6, "Gods & Kings": 3, "Brave New World": 3})
 
 
 class TheKeptScenarioBenchmarks(unittest.TestCase):
@@ -265,7 +268,7 @@ class TheKeptScenarioBenchmarks(unittest.TestCase):
                 scenario = benchmark_scenario.scenario_of(benchmark["id"].split("-")[1])
                 self.assertEqual((benchmark["turns"], benchmark["won_by"], benchmark.get("victories")),
                                  (scenario["turns"], scenario["won_by"], scenario.get("victories")))
-                self.assertEqual(scenario["rules"], benchmark_scenario.PLAYABLE_RULES)
+                self.assertIn(scenario["rules"], benchmark_scenario.PLAYABLE_RULES)
 
 
 if __name__ == "__main__":

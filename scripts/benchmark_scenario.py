@@ -17,8 +17,8 @@ and no pick), kept with its manifest under `saves/benchmark/` as `benchmark_save
 entered in the list of benchmarks (`benchmarks.json`) with the scenario's turns, how it is won and its texts. A
 side that is kept already is left alone: its save may have runs recorded against it.
 
-Only a scenario that runs on Brave New World is hosted (three of the twelve). The other nine run on the base game
-or on Gods & Kings, where the harness cannot read the game, and are refused: see PLAYABLE_RULES below.
+Three of the twelve run on Brave New World, six on the base game and three on Gods & Kings; all are hosted (the
+other two rule sets since 2026-11-29: see PLAYABLE_RULES below).
 
 The game has to be at the main menu. Each side is a game started, saved, left and loaded once more to be read.
 """
@@ -46,14 +46,14 @@ START_BUTTON_END = "end);"
 DELUXE_AMERICANS = ("CIVILIZATION_INCA", "CIVILIZATION_AZTEC", "CIVILIZATION_IROQUOIS", "CIVILIZATION_MAYA",
                     "CIVILIZATION_SHOSHONE")
 
-# The rules a scenario runs on: its mod names the expansion it needs and blocks every other. The harness reads a
-# game through calls that only Brave New World has. In Rise of the Mongols, on the base game, the briefing failed
-# on one of them and a read of the units took the game down (live 2026-11-28), so only a scenario on Brave New
-# World is hosted: a starting save nobody can be given is no benchmark.
+# The rules a scenario runs on: its mod names the expansion it needs and blocks every other. The harness was
+# written in Brave New World games, and until 2026-11-29 only a scenario on Brave New World was hosted: in Rise of
+# the Mongols, on the base game, the briefing failed and a read of the units took the game down. The runtime now
+# asks the game for its rule set (harness/lua/runtime/rules.lua), and the scenarios of all three are hosted.
 BASE_GAME = "the base game"
 GODS_AND_KINGS = "Gods & Kings"
 BRAVE_NEW_WORLD = "Brave New World"
-PLAYABLE_RULES = BRAVE_NEW_WORLD
+PLAYABLE_RULES = (BASE_GAME, GODS_AND_KINGS, BRAVE_NEW_WORLD)
 
 # The twelve scenarios (docs/BENCHMARK.md has how each is won, read from the game's files). `turns` is the
 # scenario's own turn limit, 700 where it has none; `victories` the types the game names a goal's win by; `texts`
@@ -108,9 +108,9 @@ def scenario_of(key: str) -> dict:
 
 
 def check_playable(scenario: dict) -> None:
-    if scenario["rules"] != PLAYABLE_RULES:
-        raise run.Refused(f"{scenario['title']} runs on {scenario['rules']}, without {PLAYABLE_RULES}: the harness cannot "
-                          f"read such a game yet, and a read took one down. Nothing was hosted")
+    if scenario["rules"] not in PLAYABLE_RULES:
+        raise run.Refused(f"{scenario['title']} runs on {scenario['rules']}, which the harness cannot read "
+                          f"(it reads {', '.join(PLAYABLE_RULES)}). Nothing was hosted")
 
 
 def start_button_of(screen_lua: str) -> str:

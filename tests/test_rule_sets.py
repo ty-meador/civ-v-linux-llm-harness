@@ -118,6 +118,60 @@ class RuleSetTests(unittest.TestCase):
         assert(is(city(false, 0)) == false, 'a later city of a major')
         """)
 
+    def test_a_deals_items_name_their_giver_where_an_item_has_six_values(self):
+        """Live 2026-11-29, Rise of the Mongols: both halves of an exchange of open borders came "from" Jin."""
+        self.run_lua(BASE_GAME + """
+        TradeableItems = { TRADE_ITEM_OPEN_BORDERS = 6 }
+        local rows = { { 6, 30, -1, 0, 0, 8 }, { 6, 30, -1, 0, 0, 0 } }   -- type, duration, final turn, data, data, giver
+        local at = 0
+        local deal = { ResetIterator = function() at = 0 end,
+                       GetNextItem = function() at = at + 1; return (table.unpack or unpack)(rows[at] or {}) end,
+                       GetOtherPlayer = function() return 8 end }
+        local items = H.deal_items(deal, 0)
+        assert(#items == 2, H.json(items))
+        assert(items[1].type == 'OPEN_BORDERS' and items[1].from == 8 and items[1].from_us == false, H.json(items[1]))
+        assert(items[2].from == 0 and items[2].from_us == true, 'our half is ours: ' .. H.json(items[2]))
+        """)
+
+    CAPTURED_CITY = """
+        ButtonPopupTypes = { BUTTONPOPUP_CITY_CAPTURED = 7 }
+        local city = { GetID = function() return 5 end, GetName = function() return 'Dali' end, GetX = function() return 1 end,
+                       GetY = function() return 2 end, GetPopulation = function() return 6 end,
+                       GetPreviousOwner = function() return 4 end }
+        Players = { [0] = { GetCityByID = function() return city end, GetUnhappiness = function() return 10 end,
+                            GetUnhappinessForecast = function() return 14 end, GetExcessHappiness = function() return 3 end,
+                            CanRaze = function() return true end },
+                    [3] = { GetName = function() return 'Dali of old' end } }
+        local function choices(r)
+          local names = {}
+          for _, o in ipairs(r.options) do names[#names + 1] = o.choice end
+          return table.concat(names, ' ')
+        end
+    """
+
+    def test_the_captured_city_popup_is_read_by_the_numbers_of_the_base_game(self):
+        """The base game's popup: the gold, then the player a liberation gives the city back to. No culture."""
+        self.run_lua(BASE_GAME + self.CAPTURED_CITY + """
+        H.popups[7] = { type = 7, player = 0, data1 = 5, data2 = 120, data3 = 3 }
+        local r = H.city_capture_options(0)
+        assert(r.ok and r.gold == 120 and r.culture == nil and r.great_works == nil, H.json(r))
+        assert(choices(r) == 'liberate annex puppet raze', choices(r))
+        assert(r.options[1].to == 'Dali of old' and r.options[1].effect == nil, H.json(r.options[1]))
+        assert(r.options[2].warmonger == nil, 'no warmonger preview before Brave New World')
+        """)
+
+    def test_the_captured_city_popup_is_read_by_the_numbers_of_gods_and_kings(self):
+        """Gods & Kings: the gold, the culture, then the player to liberate. Read by Brave New World's numbers the
+        player's id stood under Great Works and a liberation was never offered."""
+        self.run_lua(GODS_AND_KINGS + self.CAPTURED_CITY + """
+        H.popups[7] = { type = 7, player = 0, data1 = 5, data2 = 120, data3 = 40, data4 = 3, option1 = false }
+        local r = H.city_capture_options(0)
+        assert(r.ok and r.gold == 120 and r.culture == 40 and r.great_works == nil, H.json(r))
+        assert(choices(r) == 'liberate annex puppet raze', choices(r))
+        H.popups[7].data4 = -1
+        assert(choices(H.city_capture_options(0)) == 'annex puppet raze', 'no player to liberate: no such button')
+        """)
+
     def test_a_purchase_with_faith_is_refused_before_any_call_where_there_is_no_faith(self):
         self.run_lua(BASE_GAME + """
         Players = { [0] = setmetatable({}, { __index = function() error('no call may reach the game') end }) }
