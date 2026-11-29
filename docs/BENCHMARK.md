@@ -304,9 +304,9 @@ The user set out four classes. A class says what the player is asked, how a run 
 There is no Time victory benchmark. The open game is played on the victory-type map (`small-king-poland-b`, the
 user, 2026-11-26: "open game moves to poland map"), so that the two can be set side by side; the Germany save is
 not in the set. Every scenario the game ships is in the set, on every side a player can take, at King (the user,
-the same day). Twenty-four of the seventy-three sides have a starting save (2026-11-28): the sides of the three
-scenarios that run on Brave New World. The other nine scenarios run on the base game or on Gods & Kings, and the
-harness cannot read such a game yet ("The twelve scenarios" below).
+the same day). All seventy-three sides have a starting save: the twenty-four of the three scenarios that run on
+Brave New World since 2026-11-28, the forty-nine of the nine that run on the base game or on Gods & Kings since
+2026-11-29, when the runtime learned to read such a game ("The older rule sets" below).
 
 **The list of benchmarks (2026-11-26).** A starting save is a game; a benchmark is a starting save and what is
 asked on it, and one save carries several: the four victory types and the open game are five benchmarks of
@@ -328,6 +328,15 @@ the game names the seat's win by and the scenario's turn limit.
 | `scenario-civilwar-confederacy-king` | scenario, a goal | the same | `scenario-civilwar.md` |
 | `scenario-scrambleforafrica-<side>-king`, twelve | scenario, points | the most points after 100 turns | `scenario-scrambleforafrica.md` |
 | `scenario-newworlddeluxe-<side>-king`, ten | scenario, points | the most points after 150 turns | `scenario-newworlddeluxe-europeans.md` for the five European sides, `scenario-newworlddeluxe-americans.md` for the five American |
+| `scenario-mongols-king` | scenario, a goal | five of the nine civilizations destroyed inside 100 turns | `scenario-mongols.md` |
+| `scenario-newworld-<side>-king`, six | scenario, a goal | 1000 points before the game is ended at turn 100 | `scenario-newworld.md` |
+| `scenario-paradisefound-<side>-king`, four | scenario, a goal | the first to 18 social policies | `scenario-paradisefound.md` |
+| `scenario-1066-<side>-king`, four | scenario, a goal | London held with the Domesday Book in it, inside 70 turns | `scenario-1066.md` |
+| `scenario-korea-<side>-king`, four | scenario, points | the most points after 100 turns | `scenario-korea.md` |
+| `scenario-wonders-<side>-king`, five | scenario, points | the most points when the ninth Wonder is built | `scenario-wonders.md` |
+| `scenario-fallofrome-<side>-king`, eight | scenario, points | the most points after 70 turns | `scenario-fallofrome.md` |
+| `scenario-renaissance-<side>-king`, twelve | scenario, points | the most points after 200 turns | `scenario-renaissance.md` |
+| `scenario-smokyskies-<side>-king`, five | scenario, a goal | three of the five Titles, held for five updates | `scenario-smokyskies.md` |
 
 A benchmark's id is its starting save's id, with what is asked after it where the save carries more than one.
 `scripts/benchmark_run.py --benchmark ID` plays one: the benchmark's save is loaded, the run's row and the first
@@ -445,25 +454,40 @@ be given a seat of it ("The game needs an observer slot" below), and the runner 
 command needs no such slot, and no scenario benchmark has a run of the built-in AI beside it (the user,
 2026-11-26), so `benchmark_save.describe` asks for the slot only of a save the built-in AI is to play.
 
-**Nine of the twelve cannot be played through the harness (live 2026-11-28).** A scenario's mod names the
-expansion it needs and blocks every other, so six scenarios run on the base game, three on Gods & Kings and three
-on Brave New World ("runs on" above). The harness reads a game through calls that only Brave New World has. Rise
-of the Mongols, on the base game, started as asked (Mongolia, turn 0 of 100, King, Standard speed, nine
-civilizations, the observer slots there); then the runner's own read failed on `Game.GetNumActiveLeagues`, the
-briefing on `Player:GetFaith`, and the read of the units after it took the game down. The command refuses those
-nine scenarios and says why: a starting save nobody can be given is no benchmark. So twenty-four sides have a
-starting save, the two of the Civil War, the twelve of Scramble for Africa and the ten of the New World Deluxe,
-and forty-nine wait on a runtime that reads a game without Brave New World.
+**The older rule sets (2026-11-29; GitLab #218).** A scenario's mod names the expansion it needs and blocks every
+other, so six scenarios run on the base game, three on Gods & Kings and three on Brave New World ("runs on"
+above). The harness was written in Brave New World games. On 2026-11-28 Rise of the Mongols, on the base game,
+started as asked (Mongolia, turn 0 of 100, King, Standard speed, nine civilizations); then the runner's own read
+failed on `Game.GetNumActiveLeagues`, the briefing on `Player:GetFaith`, and the read of the units after it took
+the game down. Nine scenarios were refused, and forty-nine sides waited.
 
-How much of the runtime that is, measured the same night: every game call the runtime's Lua names was looked up
-(not called) in a Brave New World game, in Rise of the Mongols and in Fall of Rome, on a player, a team, a city, a
-unit and a plot and in the game's global tables. Of the calls Brave New World has, the base game lacks 126
-methods and 23 functions of `Game`, named at 289 places in 29 of the runtime's 44 files (religion, the empire's
-yields, city-states, the choices, espionage, trade routes, the World Congress, victory); Gods & Kings lacks 61
-and 12, at 140 places in 23 files (trade routes, tourism and great works, ideology, the World Congress). Nine and
-six of the database tables the runtime reads are missing too. The count is a floor: 40 of the 654 method names
-were not looked up, and the objects of a league and of a deal were not among the five. Which call took the game
-down in Rise of the Mongols is not found.
+The runtime now asks the game which rule set it is played by and has one place that says what each lacks
+(`harness/lua/runtime/rules.lua`; the changelog has the account). A system the game does not have is left out of
+a read made of many parts and its own reads and orders are refused with the reason, so a player in a base-game
+scenario is shown no faith, no spies, no trade routes and no World Congress, as a human is not. The call that
+took the game down was `Plot:GetYieldWithBuild` asked for a fifth and sixth yield in a game that has four. Two
+reads were wrong without failing: a deal's items (six values before Brave New World, eight in it: every item was
+the other side's) and the captured-city popup (its fields are numbered by rule set: a liberation was never
+offered). Measured per object in a game of each rule set: of the calls the runtime makes, the base game lacks
+178 methods and 23 functions of `Game`, Gods & Kings 93 and 12. The base game has four yields, units of 10 hit
+points and cities of 25.
+
+`scripts/read_sweep.py` runs every read of the nine tools in the loaded game and sorts the replies (an answer, a
+refusal a player can act on, a Lua error, a key that names a system the game is without); each row is logged
+before it is sent, so the last line names a read that took the game down.
+
+**A scenario's own account of the game.** Every scenario keeps a line of its own at the top of the screen: the
+turns that are left and what its victory still asks. It is read off the screen word for word and rides on every
+turn status and briefing as `scenario`; `state(what="screen", view="scenario")` has it with the screens two
+scenarios add: Wonder Status (Wonders of the Ancient World: what still locks each Wonder, and the rival furthest
+along only while the seat's consultation of the Oracle lasts) and Victory Status (Empires of the Smoky Skies: the
+five Titles). Each screen is read in its own Lua state, its labels as they stand: the mod's screens are loaded
+with no name another screen could look them up by. The harness computes nothing of a scenario's rules. The
+Oracle's question (a Great Person within two tiles of it: consult?) is a dialog of the scenario's own that the
+game waits on for nothing; it shows as `scenario_question` on the turn status, `question()` reads it and
+`answer(choice="yes" / "no")` presses the dialog's own button. Not read: the Victory Progress screen that Into
+the Renaissance, Fall of Rome, Empires of the Smoky Skies and the New World Deluxe replace with their own (a
+scenario's points are the game's score, which the civilizations' rows carry).
 
 Three of the twelve do not fit "a goal or points" as they stand, and the user settled each (2026-11-26). Korea,
 a goal and points both, is scored on its points: its score already holds 5000 for whoever has Seoul and Beijing.

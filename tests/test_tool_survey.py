@@ -14,10 +14,13 @@ from harness.surface import audit, retirement, survey, vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = {"reference": (2, 0), "turn": (11, 4), "batch": (2, 0), "notebook": (11, 0), "units": (24, 7),
-            "cities": (22, 3), "policies": (21, 7), "diplomacy": (36, 10), "trade": (13, 3), "front_end": (3, 0),
-            "total": (145, 34)}   # 35 zero-argument reads at #44; league_status took `detail` for #117
-SHAPE_COUNTS = (16, 13, 6, 4, 9, 6, 14, 10)
-REPLACES = {"turn": 8, "state": 46, "order": 48, "question": 10, "answer": 13, "notebook": 11, "batch": 2,
+            "cities": (22, 3), "policies": (21, 7), "diplomacy": (39, 12), "trade": (13, 3), "front_end": (3, 0),
+            "total": (148, 36)}   # 35 zero-argument reads at #44; league_status took `detail` for #117; then the three
+#                                   added since the baseline, for a scenario's own screens and its own question (#218):
+#                                   scenario_status, scenario_question_options, answer_scenario_question
+TOOLS = BASELINE["total"][0]
+SHAPE_COUNTS = (18, 14, 6, 4, 9, 6, 14, 10)   # since #218 the first shape has a scenario's question and its answer, the second its screens
+REPLACES = {"turn": 8, "state": 47, "order": 48, "question": 11, "answer": 14, "notebook": 11, "batch": 2,
             "session": 5, "reference": 2}   # #59 counts known_world under state; #50's table sends it to turn
 
 
@@ -27,7 +30,7 @@ class RetirementMapTests(unittest.TestCase):
 
     def test_every_name_maps_to_exactly_one_row_and_none_is_left_over(self):
         self.assertEqual(retirement.check(self.names), {"unmapped": [], "stale": [], "off_vocabulary": []})
-        self.assertEqual(len(retirement.RETIRED), 145)
+        self.assertEqual(len(retirement.RETIRED), TOOLS)
 
     def test_rows_speak_the_vocabulary_and_render_the_renamed_string(self):
         self.assertEqual(retirement.RETIRED["map_window"].render(), 'state(what="map", view="window")')
@@ -45,7 +48,7 @@ class RetirementMapTests(unittest.TestCase):
     def test_the_vocabulary_is_the_nine_tools_of_59(self):
         self.assertEqual(vocabulary.TOOLS, ("turn", "state", "order", "question", "answer", "notebook", "batch",
                                             "session", "reference"))
-        self.assertEqual(len(vocabulary.VIEWS["screen"]), 11)
+        self.assertEqual(len(vocabulary.VIEWS["screen"]), 12)   # the eleven of #59 and `scenario` (#218)
         self.assertEqual(len(vocabulary.ACTIONS["city"]), 11)
 
 
@@ -61,11 +64,11 @@ class SurveyTests(unittest.TestCase):
         names = [n for r in rows for n in r["names"]]
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(sorted(names), sorted(t.name for t in survey.tools()))
-        self.assertEqual(rows[-1]["count"], 145 - sum(SHAPE_COUNTS))
+        self.assertEqual(rows[-1]["count"], TOOLS - sum(SHAPE_COUNTS))
 
     def test_what_each_new_tool_replaces(self):
         self.assertEqual({r["tool"]: r["replaces"] for r in survey.by_new_tool()}, REPLACES)
-        self.assertEqual(sum(REPLACES.values()), 145)
+        self.assertEqual(sum(REPLACES.values()), TOOLS)
 
     def test_the_listing_sizes_are_the_wire_shape(self):
         full, = survey.listing_sizes()
@@ -76,7 +79,7 @@ class SurveyTests(unittest.TestCase):
 
     def test_every_mapping_row_names_a_catalog_tool(self):
         rows = survey.mapping()
-        self.assertEqual(len(rows), 145)
+        self.assertEqual(len(rows), TOOLS)
         self.assertFalse([r["old"] for r in rows if r["key"] == "(unmapped)"])
 
 
@@ -129,7 +132,7 @@ class AuditTests(unittest.TestCase):
         # stage 1 (#45-#47): every reply that lists what can be done carries rows, made through harness/affordances/,
         # but the three that only inform: the runtime's todo list handed back as is, a city-state's bonus table, a price
         self.assertEqual({n for n, c in carries.items() if c != "rows"}, {"turn_status", "city_state_bonuses", "purchase_cost"})
-        self.assertEqual(len(carries), 32)   # the league joined the choice reads at t244 (#56)
+        self.assertEqual(len(carries), 33)   # the league joined the choice reads at t244 (#56); a scenario's question (#218)
 
     def test_rows_made_through_the_affordances_module_count_as_rows(self):
         makers = audit.row_makers()
@@ -154,7 +157,7 @@ class MeasurementDocTests(unittest.TestCase):
             self.assertRegex(text, rf"\| {r['module']} \| {r['tools']} \| {r['zero_argument_reads']} \|")
         for r in survey.shapes():
             self.assertIn(f"| {r['shape']} | {r['count']} |", text)
-        self.assertEqual(len(re.findall(r"^\| `\w+` \| \w+ \| ", text, re.M)), 145)
+        self.assertEqual(len(re.findall(r"^\| `\w+` \| \w+ \| ", text, re.M)), TOOLS)
 
 
 if __name__ == "__main__":

@@ -123,6 +123,17 @@ class LumpGoldRuleTests(unittest.TestCase):
         assert(r.gold_per_turn.us==true, 'gold per turn is not gated')
         """)
 
+    def test_an_older_rule_set_has_neither_that_rule_nor_embassies(self):
+        """The base game (GitLab #218): gold that cannot be traded there has another reason than a rule Brave New
+        World brought, and its trade screen has no embassy row."""
+        self.run_lua("""
+        ContentManager = { IsActive = function() return false end }
+        local r=H.trade_catalog(1,0)
+        assert(r.gold.us==false and r.gold.note==nil and r.gold.declaration_of_friendship==nil, H.json(r.gold))
+        assert(r.embassy==nil, 'no embassy row')
+        assert(r.open_borders.note==nil and r.open_borders.our_embassy_with_them==nil, H.json(r.open_borders))
+        """)
+
     def test_with_friendship_there_is_nothing_to_explain(self):
         self.run_lua("""
         GOLD_OK = true; DOF = true

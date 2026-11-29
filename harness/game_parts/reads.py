@@ -3,8 +3,72 @@ from __future__ import annotations
 
 from .. import affordances as A
 
+import time
+
 from ..client import TunerdError
 from .support import plain_text
+
+# A scenario's own screens (GitLab #218). Each is a popup of the scenario's mod whose rows have no name another
+# screen could look them up by, so it is read where it lives, in its own Lua state: put up as the scenario's
+# button puts it up where it only fills in while shown, its labels printed as they stand, taken down as its Close
+# button takes it down. The words are the game's own; a row the screen hides is not read.
+_ONE_LINE = 'local function one_line(text) return (tostring(text or ""):gsub("[%c]+", " ")) end\n'
+SCENARIO_SCREENS = {
+    # Wonders of the Ancient World: every Wonder with what still locks it for this seat, who builds or has built
+    # it, and the rival furthest along, which the screen shows only while this seat's consultation of the Oracle lasts.
+    "WonderStatus": {
+        "title": "Wonder Status", "shown_first": False,
+        "columns": ("wonder", "heading", "status", "furthest_rival", "built", "builder"),
+        # The screen's five headings say what unlocks the Wonders under them ("CULTURAL (Culture)"); it lays the
+        # nine out under them in this order (its BuildLayout).
+        "rows": _ONE_LINE + """
+RefreshLayout()
+local headings = { "CULTURAL", "CULTURAL", "ECONOMIC", "ECONOMIC", "SCIENTIFIC", "SCIENTIFIC", "MILITARY", "MILITARY", "MYSTICAL" }
+for i, wonder in ipairs(Wonders) do
+  local row = wonder.UIControls.WonderEntryInstance
+  local function shown(label, ...)
+    for _, group in ipairs({...}) do if row[group]:IsHidden() then return "" end end
+    return one_line(row[label]:GetText())
+  end
+  print(table.concat({ "row", one_line(row.WonderText:GetText()),
+    Locale.Lookup("TXT_KEY_WONDER_SCENARIO_" .. headings[i] .. "_WONDER_HEADING"), shown("NotBuilt_Text1", "NotBuilt_InfoGroup"),
+    shown("NotBuilt_Text2", "NotBuilt_InfoGroup", "NotBuilt_Info2"), shown("Built_Text1", "Built_InfoGroup"),
+    shown("Built_Text2", "Built_InfoGroup", "Built_Info2") }, "\\t"))
+end
+if not Controls.WonderHelpText:IsHidden() then print("help\\t" .. one_line(Controls.WonderHelpText:GetText())) end"""},
+    # Empires of the Smoky Skies: the five Titles, each with every civilization's figure and who holds it.
+    "VictoryStatus": {
+        "title": "Victory Status", "shown_first": True, "columns": ("title", "standing", "how_it_is_held"),
+        "rows": _ONE_LINE + """
+print("help\\t" .. one_line(Controls.HelpLabel:GetText()))
+for _, token in ipairs(ktTokenDisplayOrder) do
+  print(table.concat({ "row", one_line(gtTokenUI[token].TitleLabel:GetText()), one_line(gtTokenUI[token].TokenLabel:GetText()),
+    one_line(GetTokenTooltip(token, Game.GetActivePlayer())) }, "\\t"))
+end"""},
+}
+# The labels the twelve scenarios keep their line in (each scenario's TurnsRemaining.xml; Rise of the Mongols'
+# CivsAlive.xml; Empires of the Smoky Skies' quick status). A label a scenario only hangs a button on has no text.
+_STATUS_LINE = """
+for _, id in ipairs({"TurnsRemainingLabel", "CivsAliveLabel", "QuickStatusLabel"}) do
+  local label = Controls[id]
+  if label and not ContextPtr:IsHidden() and not label:IsHidden() then print((label:GetText():gsub("[%c]+", " "))) end
+end"""
+# A question a scenario asks on a screen of its own (GitLab #218): where it lives, the Lua that prints its words
+# while it is up, and what each answer runs there, the handlers of the screen's own buttons. One so far: in Wonders
+# of the Ancient World a Great Person within two tiles of the Oracle is asked whether to consult it; while the
+# consultation lasts (five turns) Wonder Status shows the rival furthest along on each Wonder. The scenario asks
+# with a dialog of its own and waits for nothing: orders and the turn go on around it.
+SCENARIO_QUESTIONS = {
+    "WonderStatus": {
+        "asked": 'if UIManager:IsModal(Controls.ConsultPopup) then print((Controls.PromptText:GetText():gsub("[%c]+", " "))) end',
+        # Yes puts the Wonder Status screen up for the player to read; it is taken down again, since this
+        # player reads it through state(what="screen", view="scenario") and a screen left up is in a human's way.
+        "answers": {"yes": "OnConsultOracle(); OnClose()", "no": "OnRefuseOracle()"},
+    },
+}
+_SCREEN_PUT_UP = "UIManager:QueuePopup(ContextPtr, PopupPriority.eUtmost)"
+_SCREEN_TAKEN_DOWN = "OnClose()"
+_SCREEN_FILLS_IN = 0.6   # seconds: a screen that fills in from its update loop does so on its first frame shown
 
 
 class ReadsMixin:
@@ -307,6 +371,118 @@ class ReadsMixin:
                     kept = [x for x in v if not isinstance(x.get("turn"), int) or x["turn"] > since]
                     r[k], r["since"], r["dropped_before_since"] = kept, since, len(v) - len(kept)
         return r
+
+    def scenario_lines(self, screens: list[str]) -> list[str]:
+        """A scenario's own status line, as it stands on the screen: the words of the labels the twelve scenarios
+        keep it in, read in the Lua state of each screen the scenario's mod adds (`screens`, from the runtime's
+        scenario_screens). A hidden screen or label is not read: a scenario hides its line once the game is over."""
+        lines = []
+        for state in screens:
+            for line in self.c.exec(state, _STATUS_LINE, check=False):
+                text = plain_text(line)
+                if text:
+                    lines.append(text)
+        return lines
+
+    def scenario_status(self, pid: int | None = None) -> dict:
+        """What a scenario keeps on the screen of its own: its status line and the screens of SCENARIO_SCREENS it
+        has, read word for word. Refused in a game that is no scenario and off this seat's turn: the line and the
+        screens are written for the player whose turn it is."""
+        added = self.q(self.h('scenario_screens'))
+        if not added:
+            return {"ok": False, "err": "this game is no scenario: no mod has added a screen of its own to it"}
+        facts = self.q(self.h('game_facts'))
+        if facts.get("active_player") != self._pid(pid):
+            return {"ok": False, "err": "a scenario's line and screens are written for the player whose turn it is: "
+                                        "read them on this seat's turn"}
+        out: dict = {"ok": True}
+        lines = self.scenario_lines(added)
+        if lines:
+            out["status"] = lines
+        screens = [screen for screen in (self._scenario_screen(name, state) for name, state in self._scenario_screen_states())
+                   if screen]
+        if screens:
+            out["screens"] = screens
+        if len(out) == 1:
+            return {"ok": False, "err": "the scenario shows no line and no screen of its own now (it hides its line "
+                                        "once the game is over)"}
+        out["note"] = "the scenario's own line and screens, word for word, as they stand for this seat this turn"
+        return out
+
+    def scenario_question(self, pid: int | None = None) -> dict:
+        """The question a scenario asks on a screen of its own right now (SCENARIO_QUESTIONS), in its own words,
+        with the answers it takes. `pending` false when none is asked."""
+        asked = self.scenario_question_asked()
+        if asked is None:
+            return {"ok": True, "pending": False}
+        screen, words = asked
+        answers = list(SCENARIO_QUESTIONS[screen]["answers"])
+        return {"ok": True, "pending": True, "question": words, "choices": answers,
+                "answers": [A.act("answer_scenario_question", choice=choice) for choice in answers]}
+
+    def answer_scenario_question(self, choice: str, pid: int | None = None) -> dict:
+        """Answer the scenario's question with one of its choices, by the handler of the screen's own button."""
+        asked = self.scenario_question_asked()
+        if asked is None:
+            return {"ok": False, "err": "the scenario asks nothing right now"}
+        screen, words = asked
+        answers = SCENARIO_QUESTIONS[screen]["answers"]
+        if choice not in answers:
+            return {"ok": False, "err": f"the scenario's question takes {' or '.join(answers)}, not {choice!r}",
+                    "question": words, "choices": list(answers)}
+        self.c.exec(screen, answers[choice], check=False)
+        still = self._settle(self.scenario_question_asked, lambda now: now is None, timeout=2.0)[0]
+        if still is not None:
+            return {"ok": False, "err": "the scenario's question is still up after the answer", "question": words}
+        return {"ok": True, "answered": choice, "question": words}
+
+    def scenario_question_asked(self, added: list[str] | None = None) -> tuple[str, str] | None:
+        """(screen, the question's words) when one of SCENARIO_QUESTIONS is up in this game. `added` is the
+        runtime's scenario_screens when the caller has it already."""
+        if added is None:
+            added = self.q(self.h('scenario_screens'))
+        for screen in self._question_screens(added or []):
+            asked = SCENARIO_QUESTIONS[screen]["asked"]
+            words = [plain_text(line) for line in self.c.exec(screen, asked, check=False) if line.strip()]
+            if words:
+                return screen, " ".join(words)
+        return None
+
+    def _question_screens(self, added: list[str]) -> list[str]:
+        """The screens of SCENARIO_QUESTIONS this game has. Looked up once a scenario, which its added screens
+        name: the list of a game's Lua states is a trip of its own, and every turn status asks."""
+        seen = self.__dict__.setdefault("_question_screens_seen", {})
+        key = tuple(added)
+        if key not in seen:
+            names = {state.lower().replace("\\", "/").rsplit("/", 1)[-1] for state in self.c.states().values()} if added else set()
+            seen[key] = [screen for screen in SCENARIO_QUESTIONS if screen.lower() in names]
+        return seen[key]
+
+    def _scenario_screen_states(self) -> list[tuple[str, int]]:
+        """(screen, Lua state) for each of SCENARIO_SCREENS this game has. A state is named by its file, with the
+        folders of its mod before it in some builds."""
+        by_name = {state.lower().replace("\\", "/").rsplit("/", 1)[-1]: sid for sid, state in self.c.states().items()}
+        return [(name, by_name[name.lower()]) for name in SCENARIO_SCREENS if name.lower() in by_name]
+
+    def _scenario_screen(self, name: str, state: int) -> dict | None:
+        screen = SCENARIO_SCREENS[name]
+        if screen["shown_first"]:
+            self.c.exec(state, _SCREEN_PUT_UP, check=False)
+            time.sleep(_SCREEN_FILLS_IN)
+        try:
+            lines = self.c.exec(state, screen["rows"], check=False)
+        finally:
+            if screen["shown_first"]:
+                self.c.exec(state, _SCREEN_TAKEN_DOWN, check=False)
+        out: dict = {"screen": screen["title"], "rows": []}
+        for line in lines:
+            kind, _, rest = line.partition("\t")
+            if kind == "help":
+                out["help"] = plain_text(rest)
+            elif kind == "row":
+                fields = [plain_text(field) for field in rest.split("\t")]
+                out["rows"].append({column: field for column, field in zip(screen["columns"], fields) if field})
+        return out if out["rows"] or out.get("help") else None
 
     def spaceship_status(self, pid: int | None = None) -> dict:
         """Space race: Apollo done, each part's needed / in-ship / built-not-delivered count and prerequisite tech,

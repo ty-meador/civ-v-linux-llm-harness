@@ -1,0 +1,54 @@
+{
+ "id": "scenario-renaissance-austria-king",
+ "save": "scenario-renaissance-austria-king.Civ5Save",
+ "sha256": "de980cad22e1882edd0c44fb007296252ff0077941f87337305f65cb8993ea6f",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Austria",
+ "opponents": [
+  "The Turks",
+  "The Ayyubids",
+  "Sweden",
+  "The Netherlands",
+  "The Almohads",
+  "Russia",
+  "The Celts",
+  "Byzantium",
+  "England",
+  "France",
+  "Spain",
+  "Mongolia"
+ ],
+ "turns": 200,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 200,
+  "time_victory": true,
+  "mods": [
+   "Into the Renaissance Scenario"
+  ],
+  "map_script": "Assets\\dlc\\expansion\\Scenarios\\medievalscenario\\medievalworld.civ5map",
+  "start_era": "ERA_MEDIEVAL",
+  "city_states": 25,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME",
+   "VICTORY_DOMINATION",
+   "VICTORY_DIPLOMATIC"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Into the Renaissance",
+  "mod": "8f9d820d-e336-4208-891d-50fdd968cc40",
+  "side": 11,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

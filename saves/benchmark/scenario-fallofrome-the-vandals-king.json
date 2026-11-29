@@ -1,0 +1,45 @@
+{
+ "id": "scenario-fallofrome-the-vandals-king",
+ "save": "scenario-fallofrome-the-vandals-king.Civ5Save",
+ "sha256": "77ac7b0fe007c5167d95583dde2ffc39330111cb88f540afce226628e11ff1fc",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "The Vandals",
+ "opponents": [
+  "Eastern Rome",
+  "The Sassanids",
+  "The Huns",
+  "The Goths",
+  "The Franks",
+  "The Celts",
+  "Western Rome"
+ ],
+ "turns": 70,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 70,
+  "time_victory": false,
+  "mods": [
+   "Fall of Rome"
+  ],
+  "map_script": "Assets\\dlc\\expansion\\Scenarios\\fallofromescenario\\forscenario.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 0,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Fall of Rome",
+  "mod": "76d702e9-8b28-429b-a97d-f84388f548c5",
+  "side": 7,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

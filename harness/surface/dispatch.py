@@ -334,8 +334,8 @@ def answer(choice: Any, args: dict, gate: dict | None, blocker: str | None = Non
     on the table, #161, which only the fixed words accept / refuse answer)."""
     if isinstance(choice, str) and choice in fixed_answers():
         return _call(fixed_answers()[choice], args)
-    if gate is None and blocker in G.BLOCKER_QUESTIONS:
-        old = G.BLOCKER_QUESTIONS[blocker]["clear_with"]
+    if gate is None and blocker in G.SCREENLESS_QUESTIONS:
+        old = G.SCREENLESS_QUESTIONS[blocker]["clear_with"]
         arg = choice_arg(old)
         return _call(old, {**args, **({arg: choice} if arg else {})})
     if gate is None and blocker == G.PENDING_DEAL:
@@ -372,8 +372,8 @@ def question_read(gate: dict | None, blocker: str | None = None) -> Call | None:
     first `question()` / `state(...)` row. With no gate, the read of a blocker question (#95) or of the deal
     another human proposed (#161)."""
     if not gate:
-        if blocker in G.BLOCKER_QUESTIONS:
-            return Call(G.BLOCKER_QUESTIONS[blocker]["read_first"], {})
+        if blocker in G.SCREENLESS_QUESTIONS:
+            return Call(G.SCREENLESS_QUESTIONS[blocker]["read_first"], {})
         if blocker == G.PENDING_DEAL:
             return Call("incoming_deal", {})
         return None

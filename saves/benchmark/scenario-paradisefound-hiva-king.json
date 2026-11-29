@@ -1,0 +1,43 @@
+{
+ "id": "scenario-paradisefound-hiva-king",
+ "save": "scenario-paradisefound-hiva-king.Civ5Save",
+ "sha256": "d341f32294e3c0dfdee72fe6e542ee88b875cbb228b0e88484d9fe9775a3fe50",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Hiva",
+ "opponents": [
+  "Tahiti",
+  "Tonga",
+  "Samoa"
+ ],
+ "turns": 700,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 0,
+  "time_victory": false,
+  "mods": [
+   "Paradise Found"
+  ],
+  "map_script": "assets\\DLC\\DLC_03\\Scenarios\\PolynesiaScenario\\PolynesiaScenarioMapScript.lua",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 8,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_CULTURAL"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Paradise Found",
+  "mod": "a028d675-1f4d-45b5-bd6e-869b77079405",
+  "side": 0,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

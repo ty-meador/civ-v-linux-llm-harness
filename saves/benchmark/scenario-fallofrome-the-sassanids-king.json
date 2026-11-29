@@ -1,0 +1,45 @@
+{
+ "id": "scenario-fallofrome-the-sassanids-king",
+ "save": "scenario-fallofrome-the-sassanids-king.Civ5Save",
+ "sha256": "26a2ec3a2324f9617c7f6ec309296289780291d571cc6865948609144c6e5e15",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "The Sassanids",
+ "opponents": [
+  "Eastern Rome",
+  "Western Rome",
+  "The Huns",
+  "The Goths",
+  "The Franks",
+  "The Celts",
+  "The Vandals"
+ ],
+ "turns": 70,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 70,
+  "time_victory": false,
+  "mods": [
+   "Fall of Rome"
+  ],
+  "map_script": "Assets\\dlc\\expansion\\Scenarios\\fallofromescenario\\forscenario.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 0,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Fall of Rome",
+  "mod": "76d702e9-8b28-429b-a97d-f84388f548c5",
+  "side": 2,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

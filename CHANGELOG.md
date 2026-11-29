@@ -58,10 +58,19 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     stood under another name (`city_capture_fields`). A city's hit points are a define in the base game
     (`city_max_hit_points`); a major's original capital is told without the call Brave New World has; only Venice
     may not annex, and a player has a call for it only in Brave New World (`may_not_annex`).
-  - **A scenario's own status line** (`scenario.lua`, runtime v352). All twelve scenarios keep a line of their own
-    on the screen: the turns that are left and what the scenario's victory still asks. It is read off the screen,
-    word for word, and rides on every turn status and briefing as `scenario` (in a scenario only). The harness
-    computes nothing of a scenario's rules.
+  - **A scenario's own account of the game** (`scenario.lua`, `harness/game_parts/reads.py`; runtime v354). All
+    twelve scenarios keep a line of their own on the screen: the turns that are left and what the scenario's
+    victory still asks ("Major Civs to Destroy: 5 / Turns Left: 100"). It rides on every turn status and
+    briefing as `scenario`, in a scenario only. A new view, `state(what="screen", view="scenario")`, has the line
+    with the screens two scenarios add: Wonder Status in Wonders of the Ancient World (each Wonder under the
+    heading that says what unlocks it, how far this seat is, who builds or has built it, and the rival furthest
+    along only while the seat's consultation of the Oracle lasts) and Victory Status in Empires of the Smoky
+    Skies (the five Titles with every civilization's figure). All of it is read off the screen, word for word, in
+    the screen's own Lua state: a mod's screen is loaded with no name, and no path from another state reaches
+    its labels. The harness computes nothing of a scenario's rules. The Oracle's question (should this Great
+    Person consult it?) is a dialog of the scenario's own that nothing waits on: the turn status names it
+    (`scenario_question`), `question()` reads it and `answer(choice="yes" / "no")` runs the handler of the
+    dialog's own button. Three handlers behind the nine tools were added for these; the nine are the nine.
   - **Measured again, per object.** The count of 2026-11-28 compared no city method (its reference save had no
     city) and lost one chunk of forty names to the tuner's command limit. Of the calls the runtime makes, the base
     game lacks 178 methods and 23 functions of `Game`, Gods & Kings 93 and 12; 14 and 5 enum constants, 9 and 6
@@ -71,17 +80,19 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     key that names a system the game's rule set does not have. Each row is logged before it is sent, so the last
     line names the read that took a game down. Rise of the Mongols: 47 answer, 18 refuse, none fails (before:
     36, 9, 16, and the process down). Fall of Rome: 57, 14, none. Eleven turns were played through the tools in
-    the first (a deal accepted on the way) and six in the second.
+    the first (a deal accepted on the way) and six in the second. In Wonders of the Ancient World, where rivals
+    are met on the first turn, the fourth verdict found a civilization's discuss rows for spies, religion and
+    digs and the trade catalogue's embassy row in a base-game game; they are gone, with the note of Brave New
+    World's rule that a lump sum of gold needs a Declaration of Friendship.
   - **The nine scenarios are hosted** (`scripts/benchmark_scenario.py`, `PLAYABLE_RULES`), with their texts. A
     scenario's Start button is shipped to the game in pieces: Paradise Found's is 2406 bytes, the tuner cut the
     command off at about 2000, the button never ran and the command sat out ten minutes at the setup screen. The
     runner's own read says 0 delegates and 0 tourism where a game has no World Congress and no tourism.
-  - **Not done:** the screens three scenarios add beyond the line (Wonder Status and the Oracle's question in
-    Wonders of the Ancient World, Victory Status in Empires of the Smoky Skies, the Victory Progress screen four
-    scenarios replace); the Culture victory of the older rule sets (social policies, the Utopia Project) in
-    `victory_progress`; the diplomatic vote before Brave New World, a popup, which none of the twelve scenarios
-    reaches. Many places still rely on a call's absence being caught where they stand: the sweep found none that
-    fails, and they are not all rewritten to ask `has`.
+  - **Not done:** the Victory Progress screen four scenarios replace with their own (Into the Renaissance, Fall
+    of Rome, Empires of the Smoky Skies, the New World Deluxe); the Culture victory of the older rule sets (social
+    policies, the Utopia Project) in `victory_progress`; the diplomatic vote before Brave New World, a popup,
+    which none of the twelve scenarios reaches. Many places still rely on a call's absence being caught where
+    they stand: the sweep found none that fails, and they are not all rewritten to ask `has`.
 - **The report: a benchmark ranked in two groups has two tables** (GitLab #202; the user, 2026-11-28: "Two
   lists"). Venice's runs that won and its runs that did not are ranked apart, and `benchmark_report.py` now
   prints them apart: a table of each, a player's line being of its runs of that group. Which benchmarks these

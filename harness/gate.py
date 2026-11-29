@@ -85,26 +85,41 @@ def pending_deal_from(ts: dict | None) -> int | None:
     return who if isinstance(who, int) and not isinstance(who, bool) and who >= 0 else None
 
 
+#: A question one of the game's scenarios asks on a screen of its own (status.scenario_question, GitLab #218): the
+#: Oracle of Wonders of the Ancient World. It is no popup the engine knows and no end-turn blocker, and nothing
+#: waits on it: `question()` reads it and `answer(choice)` answers it. Not a gate.
+SCENARIO_QUESTION = "scenario_question"
+
+#: Every question asked with no screen the gate knows: the blocker questions and the scenario's own.
+SCREENLESS_QUESTIONS: dict[str, dict[str, str]] = {
+    **BLOCKER_QUESTIONS,
+    SCENARIO_QUESTION: {"clear_with": "answer_scenario_question", "read_first": "scenario_question_options"},
+}
+
+
 def screenless_question(ts: dict | None) -> str | None:
-    """What the engine asks with no popup or leader screen up: a blocker question (#95), or PENDING_DEAL when
-    another human's proposal waits on the table (#161). question() reads it and answer() dispatches on it
-    whenever the gate is null."""
+    """What is asked with no popup or leader screen up: a blocker question (#95), PENDING_DEAL when another
+    human's proposal waits on the table (#161), or a scenario's own question (#218). question() reads it and
+    answer() dispatches on it whenever the gate is null."""
     name = blocker_question(ts)
     if name is not None:
         return name
-    return PENDING_DEAL if pending_deal_from(ts) is not None else None
+    if pending_deal_from(ts) is not None:
+        return PENDING_DEAL
+    return SCENARIO_QUESTION if isinstance(ts, dict) and isinstance(ts.get("scenario_question"), dict) else None
 
 
 #: What each blocker question's answer leaves to choose (the choice, plus the arguments the read fixes per row).
 BLOCKER_CHOICE: dict[str, list[str]] = {
     "choose_maya_bonus": ["unit"], "steal_tech": ["tech", "player_id"], "choose_free_great_person": ["unit"],
     "choose_faith_great_person": ["unit"], "choose_archaeology": ["choice", "x", "y"],
+    "answer_scenario_question": ["choice"],
 }
 
 
 def blocker_rows(name: str) -> list[dict]:
-    """A blocker question's rows: the read, then the answer with its choice left to pick (#46's shape)."""
-    r = BLOCKER_QUESTIONS[name]
+    """A screenless question's rows: the read, then the answer with its choice left to pick (#46's shape)."""
+    r = SCREENLESS_QUESTIONS[name]
     return [_call(r["read_first"]), _call(r["clear_with"], BLOCKER_CHOICE[r["clear_with"]])]
 
 

@@ -55,7 +55,7 @@ class NineOnlyTests(unittest.TestCase):
     def test_the_listing_is_the_nine(self):
         self.assertEqual({t.name for t in m.mcp._tool_manager.list_tools()},
                          {"turn", "state", "order", "question", "answer", "notebook", "batch", "session", "reference"})
-        self.assertEqual(len(m.retired_tools()), 144)   # the 145 less `reference`, the ninth, which grew a `book`
+        self.assertEqual(len(m.retired_tools()), 147)   # the 148 less `reference`, the ninth, which grew a `book`
         self.assertFalse(m.retired_names_on())
         self.assertNotIn("units", m.known_tool_names())
 

@@ -153,6 +153,13 @@ cities; ...), included when there is no comparable baseline or since="turn". Wit
 `victory_progress` {civs, needs, note}: every civilization's row toward each allowed victory (`own_capital`,
 `original_capitals_held`, `apollo`, `spaceship_parts`, `influential_on`, `influential_needed`, `delegates`;
 `destroyed`), me first (`you`), an unmet one as `an unmet civilization` with no `player` (PLAYBOOK, "The briefing").
+`rule_set` {rules, without, note}, with `civ_rules` and only in a game on a rule set older than Brave New World: the
+systems this game does not have. `scenario` {status, note}, every briefing of a scenario: the scenario's own
+status line on the screen, word for word (`turn(action="status")` has the same lines as `scenario`).
+`state(what="screen", view="scenario")`: {status, screens: [{screen, help, rows}], note}, the line and the
+screens a scenario adds, each row a dict of the screen's own words (Wonder Status: wonder, heading, status,
+furthest_rival, built, builder; Victory Status: title, standing, how_it_is_held). A scenario's own question:
+`scenario_question` {question, hint} on the status, `question()` -> {pending, question, choices, answers}.
 `notes`: my notebook entries written since my last briefing or finish (notes="new"), with
 `notes_unshown` {count, more} for the rest -- notebook(action="recall") has every note; notes="all" is the latest `limit`
 of them; the default "auto" is "all" with since="turn" and "new" otherwise. A note marked `adopted` (`notes_adopted` says

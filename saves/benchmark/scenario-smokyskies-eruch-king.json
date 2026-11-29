@@ -1,0 +1,42 @@
+{
+ "id": "scenario-smokyskies-eruch-king",
+ "save": "scenario-smokyskies-eruch-king.Civ5Save",
+ "sha256": "705b011c1184093e5997c2f70a06ac254affb25dc77d6d9490fe7be6d883ff87",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Eruch",
+ "opponents": [
+  "Pulias",
+  "Dalmace",
+  "Orlin",
+  "Vedria"
+ ],
+ "turns": 700,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 1000,
+  "time_victory": false,
+  "mods": [
+   "Empires of the Smoky Skies"
+  ],
+  "map_script": "Assets/Maps/Continents.lua",
+  "start_era": "ERA_MODERN",
+  "city_states": 10,
+  "world_size": "WORLDSIZE_SMALL",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Empires of the Smoky Skies",
+  "mod": "b103d2e0-3aab-40d7-a2f3-375d2eabfcaf",
+  "side": 0,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

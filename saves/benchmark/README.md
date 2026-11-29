@@ -19,6 +19,15 @@ written by `scripts/benchmark_save.py`, which reads the save back from the game 
 | `scenario-civilwar-confederacy-king` | opening | 0 | the Confederacy against the Union, the same scenario | the same | not measured |
 | `scenario-scrambleforafrica-<side>-king`, twelve | opening | 0 | each of the twelve sides of the Scramble for Africa scenario against the other eleven, 10 city-states, King, 100 turns | hosted 2026-11-28 by `scripts/benchmark_scenario.py --host scrambleforafrica` | not measured |
 | `scenario-newworlddeluxe-<side>-king`, ten | opening | 0 | each of the ten sides of the Conquest of the New World Deluxe scenario, King, 150 turns; the scenario makes its map anew at every start, so the ten saves are ten maps | hosted 2026-11-28 by `scripts/benchmark_scenario.py --host newworlddeluxe` | not measured |
+| `scenario-mongols-king` | opening | 0 | Mongolia against eight civilizations, the Rise of the Mongols scenario (the base game), King, 100 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host mongols` | not measured |
+| `scenario-newworld-<side>-king`, six | opening | 0 | each of the six sides of the Conquest of the New World scenario (the base game), King, Quick speed, 100 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host newworld` | not measured |
+| `scenario-paradisefound-<side>-king`, four | opening | 0 | each of the four sides of the Paradise Found scenario (the base game), King, Quick speed, no turn limit; the scenario makes its map at every start, so the four saves are four maps | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host paradisefound` | not measured |
+| `scenario-1066-<side>-king`, four | opening | 0 | each of the four sides of the 1066: Year of Viking Destiny scenario (the base game) against the other three, 9 city-states, King, Quick speed, 70 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host 1066` | not measured |
+| `scenario-korea-<side>-king`, four | opening | 0 | each of the four sides of the Samurai Invasion of Korea scenario (the base game), King, Quick speed, 100 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host korea` | not measured |
+| `scenario-wonders-<side>-king`, five | opening | 0 | each of the five sides of the Wonders of the Ancient World scenario (the base game) against the other four, 13 city-states, King, Standard speed, played until the ninth Wonder is built | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host wonders` | not measured |
+| `scenario-fallofrome-<side>-king`, eight | opening | 0 | each of the eight sides of the Fall of Rome scenario (Gods & Kings) against the other seven, King, Quick speed, 70 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host fallofrome` | not measured |
+| `scenario-renaissance-<side>-king`, twelve | opening | 0 | each of the twelve sides of the Into the Renaissance scenario (Gods & Kings), thirteen civilizations and 25 city-states, King, Quick speed, 200 turns | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host renaissance` | not measured |
+| `scenario-smokyskies-<side>-king`, five | opening | 0 | each of the five sides of the Empires of the Smoky Skies scenario (Gods & Kings) against the other four, 10 city-states, King, Standard speed, no turn limit of the scenario's own | hosted 2026-11-29 by `scripts/benchmark_scenario.py --host smokyskies` | not measured |
 
 Only the first has the built-in AI's study behind it (its share of AI finishes won; `docs/BENCHMARK.md`). A save
 with `"baseline": null` in its manifest has none. How a player's runs on these saves are scored is in
@@ -93,7 +102,6 @@ A scenario's starting saves are made by one command, one save for each side a pl
     scripts/benchmark_scenario.py --host scrambleforafrica
 
 It starts the scenario from its own setup screen on each side in turn, keeps the save with its manifest here and
-enters the side in `benchmarks.json`. A side that is kept already is left alone. Only the three scenarios that
-run on Brave New World are hosted (the American Civil War, Scramble for Africa, Conquest of the New World
-Deluxe): the harness cannot read a game on the base game's or on Gods & Kings' rules yet, and the command refuses
-the other nine (`docs/BENCHMARK.md`, "The twelve scenarios").
+enters the side in `benchmarks.json`. A side that is kept already is left alone. All twelve scenarios are hosted:
+the three that run on Brave New World on 2026-11-28, the nine that run on the base game or on Gods & Kings on
+2026-11-29, when the runtime learned to read a game on those rules (`docs/BENCHMARK.md`, "The older rule sets").

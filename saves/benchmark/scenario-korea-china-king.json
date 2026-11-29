@@ -1,0 +1,44 @@
+{
+ "id": "scenario-korea-china-king",
+ "save": "scenario-korea-china-king.Civ5Save",
+ "sha256": "9ffcf4b73c73e9ce47d373d1494e6b7a43c0131c89c1ca614a4113d86a11c74f",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "China",
+ "opponents": [
+  "Manchuria",
+  "Japan",
+  "Korea"
+ ],
+ "turns": 100,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 100,
+  "time_victory": true,
+  "mods": [
+   "Samurai Invasion of Korea"
+  ],
+  "map_script": "Assets\\dlc\\dlc_05\\Scenarios\\koreascenario\\koreascenario.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 0,
+  "world_size": "WORLDSIZE_SMALL",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME",
+   "VICTORY_DOMINATION"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "The Samurai Invasion of Korea",
+  "mod": "24081928-4703-4845-8b9c-c1468a8cacf2",
+  "side": 1,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

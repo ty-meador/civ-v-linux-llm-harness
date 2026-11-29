@@ -1,5 +1,7 @@
 -- Shared by earlier fragments (load order: harness/runtime_source.py MANIFEST).
-local info_type, next_deal_item, plain_text, short = H._ns.info_type, H._ns.next_deal_item, H._ns.plain_text, H._ns.short
+local has, info_type, lump_gold_needs_friendship = H._ns.has, H._ns.info_type, H._ns.lump_gold_needs_friendship
+local next_deal_item = H._ns.next_deal_item
+local plain_text, short = H._ns.plain_text, H._ns.short
 
 -- Deals go through the real trade screen from Python (Game.propose_deal drives LeaderHeadRoot.OnTrade,
 -- tradelogic.lua's pocket handlers and OnPropose). There is no headless path here any more: the one that
@@ -515,7 +517,7 @@ function H.trade_catalog(other, pid)
   -- per turn is not gated. The stock pocket just hides the Gold row (tradelogic.lua 1057 asks the same
   -- IsPossibleToTradeItem(..., TRADE_ITEM_GOLD, 1)); say why, since the rule is the game's own (engine-
   -- checked 2026-09-25: only the one friend among four met civs traded lump gold either way).
-  if not (gold.us or gold.them) then
+  if not (gold.us or gold.them) and lump_gold_needs_friendship() then
     local dof = false
     pcall(function() dof = Players[pid]:IsDoF(other) end)
     gold.declaration_of_friendship = dof and true or false
@@ -542,7 +544,7 @@ function H.trade_catalog(other, pid)
       open_borders.note = "already in force: " .. ((we_give and they_give) and "open borders both ways"
         or (we_give and "we give open borders" or "they give open borders"))
         .. " (state(what='screen', view='deals') has the end turn; a renewal goes on the table the turn after)"
-    else
+    elseif has("embassies") then
       local ours, theirs = nil, nil
       -- HasEmbassyAtTeam(t): this team's embassy stands in t's capital (GitLab #136: the two were swapped)
       pcall(function() ours = myTeam:HasEmbassyAtTeam(o:GetTeam()) and true or false end)
@@ -552,7 +554,7 @@ function H.trade_catalog(other, pid)
         local missing = {}
         if ours == false then missing[#missing + 1] = "we have no embassy with them" end
         if theirs == false then missing[#missing + 1] = "they have none with us" end
-        open_borders.note = "open borders need an embassy (Brave New World rule): " .. table.concat(missing, "; ")
+        open_borders.note = "open borders need an embassy (the game's own rule): " .. table.concat(missing, "; ")
           .. "; the embassy row says whether one can be exchanged now"
       end
     end
@@ -563,7 +565,7 @@ function H.trade_catalog(other, pid)
     gold_per_turn = gpt,
     cities = { us = tradeable_cities(pid, other), them = tradeable_cities(other, pid) },
     open_borders = open_borders,
-    embassy = pair(T.TRADE_ITEM_ALLOW_EMBASSY, duration),
+    embassy = has("embassies") and pair(T.TRADE_ITEM_ALLOW_EMBASSY, duration) or nil,
     research_agreement = pair(T.TRADE_ITEM_RESEARCH_AGREEMENT, duration),
     defensive_pact = pair(T.TRADE_ITEM_DEFENSIVE_PACT, duration),
     -- the PvP-only pocket row (GitLab #175); against an AI it only points at the leader screen

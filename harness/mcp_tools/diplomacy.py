@@ -340,6 +340,39 @@ def denounce(player_id: int) -> str:
 
 @retired
 @guarded
+def scenario_status() -> str:
+    """What one of the game's scenarios keeps on the screen of its own, word for word. `status`: the scenario's
+    line at the top of the screen (the turns that are left and what its victory still asks, e.g. "Destroy 3 more
+    civilizations. 61 turns remaining."; every turn status carries it too). `screens`: the screens a scenario adds
+    beside it, each with its `help` text and its `rows` as the screen shows them -- Wonder Status in Wonders of
+    the Ancient World (every Wonder with what still locks it, who builds or has built it, and the rival furthest
+    along only while your consultation of the Oracle lasts), Victory Status in Empires of the Smoky Skies (the
+    five Titles with every civilization's figure). Read off the game's own screens: the harness computes nothing
+    of a scenario's rules. On my turn only; refused in a game that is no scenario."""
+    return J(core.game().scenario_status())
+
+
+@retired
+@guarded
+def scenario_question_options() -> str:
+    """The question one of the game's scenarios asks on a screen of its own right now, in its own words, with
+    `answers`: in Wonders of the Ancient World, whether a Great Person that has come within two tiles of the Oracle
+    should consult it (for five turns Wonder Status then shows the rival furthest along on each Wonder; the Great
+    Person is not consumed and may not consult again). Nothing waits on the answer. `pending` false when none is
+    asked."""
+    return J(core.game().scenario_question())
+
+
+@retired
+@guarded
+def answer_scenario_question(choice: str) -> str:
+    """Answer the scenario's question with one of scenario_question_options()'s `choices` (the Oracle: "yes" or "no"),
+    by the handler of the screen's own button."""
+    return J(core.game().answer_scenario_question(choice))
+
+
+@retired
+@guarded
 def spaceship_status() -> str:
     """Science-victory progress: whether the Apollo Program is done, for each spaceship part how many are needed,
     already in the ship, built but not yet delivered to the capital, and which tech unlocks it; plus met rivals

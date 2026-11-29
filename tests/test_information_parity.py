@@ -891,6 +891,13 @@ class InformationParityTests(unittest.TestCase):
         assert(r.discuss.dont_settle and r.discuss.declare_friendship)
         assert(not r.discuss.stop_digging)
         assert(r.discuss.share_intrigue)
+        -- A base-game game has no spies, no religion and no digs: its discuss screen has no such button, and the
+        -- read has no row for one (GitLab #218; found by scripts/read_sweep.py in Wonders of the Ancient World).
+        ContentManager = { IsActive = function() return false end }
+        local base = H.relationship(0,4).discuss
+        assert(base.share_intrigue == nil and base.stop_spying == nil and base.stop_spreading_religion == nil
+               and base.stop_digging == nil, H.json(base))
+        assert(base.dont_settle == true and base.declare_friendship == true, H.json(base))
         """)
 
     def test_units_report_worker_job_and_mission_name(self):

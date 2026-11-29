@@ -1,0 +1,42 @@
+{
+ "id": "scenario-smokyskies-dalmace-king",
+ "save": "scenario-smokyskies-dalmace-king.Civ5Save",
+ "sha256": "5b0de1fd6dd33ab3b49665bf06ade6635f024dd18b5b2f8e08aaf2a5ef886645",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Dalmace",
+ "opponents": [
+  "Pulias",
+  "Eruch",
+  "Orlin",
+  "Vedria"
+ ],
+ "turns": 700,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 1000,
+  "time_victory": false,
+  "mods": [
+   "Empires of the Smoky Skies"
+  ],
+  "map_script": "Assets/Maps/Archipelago.lua",
+  "start_era": "ERA_MODERN",
+  "city_states": 10,
+  "world_size": "WORLDSIZE_SMALL",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Empires of the Smoky Skies",
+  "mod": "b103d2e0-3aab-40d7-a2f3-375d2eabfcaf",
+  "side": 2,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

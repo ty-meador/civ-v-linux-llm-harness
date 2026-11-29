@@ -1,3 +1,5 @@
+local has = H._ns.has
+
 function H.approach_name(v) return H.enum_name("MajorCivApproachTypes", MajorCivApproachTypes, v) end
 -- Relationship between `pid` and major civ `other`, plus `other`'s public standing with everyone `pid` has
 -- met. Everything here is what the in-game Diplomacy overview / leader tooltip already shows a human:
@@ -79,19 +81,27 @@ function H.relationship(pid, other)
   -- Discuss-screen buttons a human would see (discussiondialog.lua). stop_spreading_religion
   -- is the ask-them-to-stop row, gated on conversion points from our cities (live t179: Ethiopian
   -- missionary on our lumbermill after Machu flipped).
-  local spies = try(function() return o:GetEspionageSpies() end)
-  out.discuss = {
-    share_intrigue = try(function() return p:HasRecentIntrigueAbout(other) end) or false,
-    stop_spreading_religion = ((try(function() return p:GetNegativeReligiousConversionPoints(other) end) or 0) > 0)
-      and not (try(function() return o:IsAskedToStopConverting(pid) end) or false),
-    stop_spying = (not (try(function() return o:IsStopSpyingMessageTooSoon(pid) end) or false))
-      and type(spies) == "table" and #spies > 0,
+  -- A button of a system the game does not have is not on its screen (rules.lua): no row for it, not a false one.
+  local discuss = {
     dont_settle = not (try(function() return o:IsDontSettleMessageTooSoon(pid) end) or false),
-    stop_digging = ((try(function() return p:GetNegativeArchaeologyPoints(other) end) or 0) > 0)
-      and not (try(function() return o:IsAskedToStopDigging(pid) end) or false),
     declare_friendship = not out.declaration_of_friendship
       and not (try(function() return o:IsDoFMessageTooSoon(pid) end) or false),
   }
+  if has("espionage") then
+    local spies = try(function() return o:GetEspionageSpies() end)
+    discuss.share_intrigue = try(function() return p:HasRecentIntrigueAbout(other) end) or false
+    discuss.stop_spying = (not (try(function() return o:IsStopSpyingMessageTooSoon(pid) end) or false))
+      and type(spies) == "table" and #spies > 0
+  end
+  if has("religion") then
+    discuss.stop_spreading_religion = ((try(function() return p:GetNegativeReligiousConversionPoints(other) end) or 0) > 0)
+      and not (try(function() return o:IsAskedToStopConverting(pid) end) or false)
+  end
+  if has("archaeology") then
+    discuss.stop_digging = ((try(function() return p:GetNegativeArchaeologyPoints(other) end) or 0) > 0)
+      and not (try(function() return o:IsAskedToStopDigging(pid) end) or false)
+  end
+  out.discuss = discuss
   -- What they have said to us lately (the AILeaderMessage hook, newest last).
   out.history = {}
   for i = #H.events, 1, -1 do

@@ -97,6 +97,13 @@ local function next_deal_item(deal)
   return item_type, duration, final_turn, data1, data2, nil, nil, giver
 end
 
+-- Whether a lump sum of gold changes hands only between friends: a rule of Brave New World, where the trade
+-- screen hides the Gold row without a Declaration of Friendship. In an older game gold that cannot be traded
+-- has another reason, and the note of this rule would be wrong there.
+local function lump_gold_needs_friendship()
+  return rule_set() == BRAVE_NEW_WORLD
+end
+
 -- Whether a player may not annex a city. Only Venice may not, and Venice came with Brave New World: before it a
 -- player has no call that says so.
 local function may_not_annex(player)
@@ -171,6 +178,7 @@ H._ns.city_capture_fields = city_capture_fields
 H._ns.city_max_hit_points = city_max_hit_points
 H._ns.has = has
 H._ns.is_original_major_capital = is_original_major_capital
+H._ns.lump_gold_needs_friendship = lump_gold_needs_friendship
 H._ns.may_not_annex = may_not_annex
 H._ns.next_deal_item = next_deal_item
 H._ns.no_system = no_system

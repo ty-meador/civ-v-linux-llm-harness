@@ -244,6 +244,462 @@
    "turns": 150,
    "won_by": "points",
    "texts": "scenario-newworlddeluxe-americans.md"
+  },
+  {
+   "id": "scenario-mongols-king",
+   "class": "scenario",
+   "save": "scenario-mongols-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-mongols.md"
+  },
+  {
+   "id": "scenario-newworld-spain-king",
+   "class": "scenario",
+   "save": "scenario-newworld-spain-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-newworld-france-king",
+   "class": "scenario",
+   "save": "scenario-newworld-france-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-newworld-england-king",
+   "class": "scenario",
+   "save": "scenario-newworld-england-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-newworld-the-inca-king",
+   "class": "scenario",
+   "save": "scenario-newworld-the-inca-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-newworld-the-aztecs-king",
+   "class": "scenario",
+   "save": "scenario-newworld-the-aztecs-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-newworld-the-iroquois-king",
+   "class": "scenario",
+   "save": "scenario-newworld-the-iroquois-king",
+   "turns": 100,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-newworld.md"
+  },
+  {
+   "id": "scenario-paradisefound-hiva-king",
+   "class": "scenario",
+   "save": "scenario-paradisefound-hiva-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_CULTURAL",
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-paradisefound.md"
+  },
+  {
+   "id": "scenario-paradisefound-tahiti-king",
+   "class": "scenario",
+   "save": "scenario-paradisefound-tahiti-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_CULTURAL",
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-paradisefound.md"
+  },
+  {
+   "id": "scenario-paradisefound-tonga-king",
+   "class": "scenario",
+   "save": "scenario-paradisefound-tonga-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_CULTURAL",
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-paradisefound.md"
+  },
+  {
+   "id": "scenario-paradisefound-samoa-king",
+   "class": "scenario",
+   "save": "scenario-paradisefound-samoa-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_CULTURAL",
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-paradisefound.md"
+  },
+  {
+   "id": "scenario-1066-england-king",
+   "class": "scenario",
+   "save": "scenario-1066-england-king",
+   "turns": 70,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-1066.md"
+  },
+  {
+   "id": "scenario-1066-normandy-king",
+   "class": "scenario",
+   "save": "scenario-1066-normandy-king",
+   "turns": 70,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-1066.md"
+  },
+  {
+   "id": "scenario-1066-norway-king",
+   "class": "scenario",
+   "save": "scenario-1066-norway-king",
+   "turns": 70,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-1066.md"
+  },
+  {
+   "id": "scenario-1066-denmark-king",
+   "class": "scenario",
+   "save": "scenario-1066-denmark-king",
+   "turns": 70,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_DOMINATION"
+   ],
+   "texts": "scenario-1066.md"
+  },
+  {
+   "id": "scenario-korea-manchuria-king",
+   "class": "scenario",
+   "save": "scenario-korea-manchuria-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-korea.md"
+  },
+  {
+   "id": "scenario-korea-china-king",
+   "class": "scenario",
+   "save": "scenario-korea-china-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-korea.md"
+  },
+  {
+   "id": "scenario-korea-japan-king",
+   "class": "scenario",
+   "save": "scenario-korea-japan-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-korea.md"
+  },
+  {
+   "id": "scenario-korea-korea-king",
+   "class": "scenario",
+   "save": "scenario-korea-korea-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-korea.md"
+  },
+  {
+   "id": "scenario-wonders-egypt-king",
+   "class": "scenario",
+   "save": "scenario-wonders-egypt-king",
+   "turns": 700,
+   "won_by": "points",
+   "texts": "scenario-wonders.md"
+  },
+  {
+   "id": "scenario-wonders-greece-king",
+   "class": "scenario",
+   "save": "scenario-wonders-greece-king",
+   "turns": 700,
+   "won_by": "points",
+   "texts": "scenario-wonders.md"
+  },
+  {
+   "id": "scenario-wonders-sumer-king",
+   "class": "scenario",
+   "save": "scenario-wonders-sumer-king",
+   "turns": 700,
+   "won_by": "points",
+   "texts": "scenario-wonders.md"
+  },
+  {
+   "id": "scenario-wonders-persia-king",
+   "class": "scenario",
+   "save": "scenario-wonders-persia-king",
+   "turns": 700,
+   "won_by": "points",
+   "texts": "scenario-wonders.md"
+  },
+  {
+   "id": "scenario-wonders-the-hittites-king",
+   "class": "scenario",
+   "save": "scenario-wonders-the-hittites-king",
+   "turns": 700,
+   "won_by": "points",
+   "texts": "scenario-wonders.md"
+  },
+  {
+   "id": "scenario-fallofrome-western-rome-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-western-rome-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-eastern-rome-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-eastern-rome-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-sassanids-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-sassanids-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-huns-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-huns-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-goths-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-goths-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-franks-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-franks-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-celts-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-celts-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-fallofrome-the-vandals-king",
+   "class": "scenario",
+   "save": "scenario-fallofrome-the-vandals-king",
+   "turns": 70,
+   "won_by": "points",
+   "texts": "scenario-fallofrome.md"
+  },
+  {
+   "id": "scenario-renaissance-spain-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-spain-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-the-turks-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-the-turks-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-the-ayyubids-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-the-ayyubids-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-sweden-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-sweden-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-the-netherlands-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-the-netherlands-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-the-almohads-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-the-almohads-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-russia-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-russia-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-the-celts-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-the-celts-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-byzantium-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-byzantium-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-england-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-england-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-france-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-france-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-renaissance-austria-king",
+   "class": "scenario",
+   "save": "scenario-renaissance-austria-king",
+   "turns": 200,
+   "won_by": "points",
+   "texts": "scenario-renaissance.md"
+  },
+  {
+   "id": "scenario-smokyskies-eruch-king",
+   "class": "scenario",
+   "save": "scenario-smokyskies-eruch-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_TIME"
+   ],
+   "texts": "scenario-smokyskies.md"
+  },
+  {
+   "id": "scenario-smokyskies-pulias-king",
+   "class": "scenario",
+   "save": "scenario-smokyskies-pulias-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_TIME"
+   ],
+   "texts": "scenario-smokyskies.md"
+  },
+  {
+   "id": "scenario-smokyskies-dalmace-king",
+   "class": "scenario",
+   "save": "scenario-smokyskies-dalmace-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_TIME"
+   ],
+   "texts": "scenario-smokyskies.md"
+  },
+  {
+   "id": "scenario-smokyskies-orlin-king",
+   "class": "scenario",
+   "save": "scenario-smokyskies-orlin-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_TIME"
+   ],
+   "texts": "scenario-smokyskies.md"
+  },
+  {
+   "id": "scenario-smokyskies-vedria-king",
+   "class": "scenario",
+   "save": "scenario-smokyskies-vedria-king",
+   "turns": 700,
+   "won_by": "goal",
+   "victories": [
+    "VICTORY_TIME"
+   ],
+   "texts": "scenario-smokyskies.md"
   }
  ]
 }

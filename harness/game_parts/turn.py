@@ -57,6 +57,18 @@ class TurnMixin:
 
     def turn_state(self, pid: int | None = None) -> dict:
         ts = self.q(self.h('turn_state', pid=pid))
+        added = ts.pop("scenario_screens", None)
+        if added:
+            # One of the game's scenarios: its own line at the top of the screen, read where it lives (reads.py).
+            lines = self.scenario_lines(added)
+            if lines:
+                ts["scenario"] = lines
+            asked = self.scenario_question_asked(added)
+            if asked:
+                # A question the scenario asks on a screen of its own (the Oracle of Wonders of the Ancient World).
+                ts["scenario_question"] = {"question": asked[1],
+                                           "hint": "question() shows it with its answers, answer(choice=...) answers; "
+                                                   "nothing waits on it"}
         # pending_popups only tracks SerialEventGameMessagePopup. Greeting /
         # discussion / tech / great-person screens live in other Lua contexts
         # and can make end_turn silently no-op while that list is empty.

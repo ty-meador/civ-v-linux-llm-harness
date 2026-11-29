@@ -1,0 +1,44 @@
+{
+ "id": "scenario-wonders-the-hittites-king",
+ "save": "scenario-wonders-the-hittites-king.Civ5Save",
+ "sha256": "7981e00a30b14775da52c4df6074b76f22e0a7b9f88669b2a269f5b2688ffb54",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "The Hittites",
+ "opponents": [
+  "Greece",
+  "Sumer",
+  "Persia",
+  "Egypt"
+ ],
+ "turns": 700,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 550,
+  "time_victory": false,
+  "mods": [
+   "Wonders of the Ancient World"
+  ],
+  "map_script": "Assets\\dlc\\dlc_06\\Scenarios\\wonderscenario\\wonderscenarioinlandseamapscript.lua",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 13,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_DOMINATION"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Wonders of the Ancient World",
+  "mod": "2968ab37-29a3-4de7-8b84-ece688231e40",
+  "side": 4,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

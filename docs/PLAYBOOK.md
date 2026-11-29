@@ -325,6 +325,22 @@ Culture columns: the Victory Progress screen and the World Congress list it unna
 all. A rival that is close to winning is also a warning on every turn (`victory_threat`,
 `culture_victory_threat`); the table is where everybody stands when nobody is close.
 
+In one of the game's scenarios every status of your own turn carries `scenario`: the scenario's own line at the
+top of the screen, word for word (the turns that are left and what its victory still asks, "Destroy 3 more
+civilizations. 61 turns remaining."). It is the scenario's own account of how the game stands, read off the
+screen: the harness computes nothing of a scenario's rules. The briefing carries it too, every time.
+`state(what="screen", view="scenario")` has the line with the screens a scenario adds: Wonder Status in Wonders
+of the Ancient World (what still locks each Wonder for you, and the rival furthest along only while your
+consultation of the Oracle lasts), Victory Status in Empires of the Smoky Skies (the five Titles). When a
+scenario asks a question on a dialog of its own (the Oracle: should this Great Person consult it?) the status
+names it as `scenario_question`: `question()` reads it, `answer(choice="yes")` or `answer(choice="no")` answers,
+and nothing waits on it. A scenario
+may run on a rule set older than Brave New World (the base game or Gods & Kings); the briefing that carries
+`civ_rules` then names it as `rule_set`: `rules`, and `without`, the systems this game does not have (religion,
+espionage, trade routes, tourism, the World Congress, ...). No read mentions a system the game is without, and
+a read or an order that belongs to one answers `this game has no ...` with `no_system`. In a base-game game a
+unit has 10 hit points and a city 25, and there are four yields: food, production, gold and science.
+
 ## Many orders, one call
 
 `batch(actions=[{"tool": "order", "args": {"to": "unit", "id": 7, "action": "mission", "args": {"mission":

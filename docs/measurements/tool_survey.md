@@ -1,6 +1,6 @@
 # The tool surface, measured (stage 0, GitLab #44)
 
-Written by `scripts/tool_survey.py --write` at 161493c on 2026-10-29: 145 tools, 34 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
+Written by `scripts/tool_survey.py --write` at e792e25 on 2026-11-29: 148 tools, 36 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
 
 ## The catalog by module
 
@@ -15,10 +15,10 @@ A zero-argument read is a tool whose `(tool, action)` key is a read (`harness/su
 | units | 24 | 7 |
 | cities | 22 | 3 |
 | policies | 21 | 7 |
-| diplomacy | 36 | 10 |
+| diplomacy | 39 | 12 |
 | trade | 13 | 3 |
 | front_end | 3 | 0 |
-| total | 145 | 34 |
+| total | 148 | 36 |
 
 ## Where the tools come from
 
@@ -26,8 +26,8 @@ The eight shapes of #44, each old name counted under the first shape it fits (`h
 
 | Shape | Count | Names |
 |---|---|---|
-| a popup's read + its answer, one pair per popup kind | 16 | `maya_options`, `choose_maya_bonus`, `archaeology_options`, `choose_archaeology`, `generic_popup`, `answer_popup`, `goody_hut_options`, `choose_goody_hut`, `free_great_person_options`, `choose_free_great_person`, `faith_great_person_options`, `choose_faith_great_person`, `steal_tech_options`, `steal_tech`, `city_capture_options`, `choose_city_capture` |
-| one zero-argument read per overview screen | 13 | `great_person_progress`, `culture_works`, `religion_overview`, `tech_tree`, `current_deals`, `domination_progress`, `wonder_overview`, `spaceship_status`, `culture_overview`, `espionage_intrigue`, `trade_routes`, `spies`, `league_status` |
+| a popup's read + its answer, one pair per popup kind | 18 | `maya_options`, `choose_maya_bonus`, `archaeology_options`, `choose_archaeology`, `generic_popup`, `answer_popup`, `goody_hut_options`, `choose_goody_hut`, `free_great_person_options`, `choose_free_great_person`, `faith_great_person_options`, `choose_faith_great_person`, `steal_tech_options`, `steal_tech`, `city_capture_options`, `choose_city_capture`, `scenario_question_options`, `answer_scenario_question` |
+| one zero-argument read per overview screen | 14 | `great_person_progress`, `culture_works`, `religion_overview`, `tech_tree`, `current_deals`, `domination_progress`, `wonder_overview`, `scenario_status`, `spaceship_status`, `culture_overview`, `espionage_intrigue`, `trade_routes`, `spies`, `league_status` |
 | reads of the same map at different grains | 6 | `map_window`, `explore_frontier`, `tactical_view`, `known_world`, `map_index`, `revealed_map` |
 | reads of "what can this unit do" | 4 | `unit_home_options`, `unit_mission_targets`, `available_unit_actions`, `todo_actions` |
 | city-state screen, one tool per button and per tooltip | 9 | `city_state_gifts`, `city_state_actions`, `city_state_action`, `gift_tile_improvement_options`, `gift_tile_improvement`, `minor_gold_gift`, `city_state_bonuses`, `gift_unit_options`, `gift_unit` |
@@ -42,17 +42,17 @@ The `tools/list` reply as a client receives it (name, description, inputSchema; 
 
 | Listing | Tools | Bytes | Approx. tokens |
 |---|---|---|---|
-| full | 9 | 22674 | 5668 |
+| full | 9 | 23541 | 5885 |
 
 ## What each of the nine tools replaces
 
 | Tool | Replaces |
 |---|---|
 | turn | 8 |
-| state | 46 |
+| state | 47 |
 | order | 48 |
-| question | 10 |
-| answer | 13 |
+| question | 11 |
+| answer | 14 |
 | notebook | 11 |
 | batch | 2 |
 | session | 5 |
@@ -73,7 +73,7 @@ The `renamed` string is what a reply to the old name will carry once the map is 
 | `players` | turn | turn / status | `turn(action="status")` | `players` is a key of the status reply in hotseat games |
 | `overview` | turn | state:empire / default | `state(what="empire")` |  |
 | `notification_log` | turn | state:notifications / default | `state(what="notifications")` |  |
-| `turn_digest` | turn | turn / briefing | `turn(action="briefing", detail="digest")` |  |
+| `turn_digest` | turn | turn / briefing | `turn(action="briefing", detail="digest")` | detail='digest' takes no since or limit |
 | `quick_save` | turn | session / save | `session(action="save")` |  |
 | `end_turn` | turn | turn / end | `turn(action="end")` |  |
 | `finish_turn` | turn | turn / finish | `turn(action="finish")` |  |
@@ -185,6 +185,9 @@ The `renamed` string is what a reply to the old name will carry once the map is 
 | `declare_war` | diplomacy | order:civ / declare_war | `order(to="civ", action="declare_war")` |  |
 | `make_peace` | diplomacy | order:civ / peace | `order(to="civ", action="peace")` |  |
 | `denounce` | diplomacy | order:civ / denounce | `order(to="civ", action="denounce")` |  |
+| `scenario_status` | diplomacy | state:screen / scenario | `state(what="screen", view="scenario")` |  |
+| `scenario_question_options` | diplomacy | question /  | `question()` |  |
+| `answer_scenario_question` | diplomacy | answer / <choice> | `answer(choice=<choice>)` |  |
 | `spaceship_status` | diplomacy | state:screen / spaceship | `state(what="screen", view="spaceship")` |  |
 | `culture_overview` | diplomacy | state:screen / culture | `state(what="screen", view="culture")` |  |
 | `propose_friendship` | diplomacy | order:civ / friendship | `order(to="civ", action="friendship")` |  |
@@ -245,6 +248,7 @@ Which replies that list what can be done carry `actions: [{tool, args}]` rows, a
 | gift_tile_improvement_options | diplomacy | state:city_state / full | rows |
 | city_state_bonuses | diplomacy | state:city_state / full | names only |
 | gift_unit_options | diplomacy | state:city_state / full | rows |
+| scenario_question_options | diplomacy | question /  | rows |
 | available_trade_routes | trade | state:options / trade_routes | rows |
 | available_spy_cities | trade | state:options / spy_cities | rows |
 | league_status | trade | state:league / default | rows |
@@ -257,15 +261,18 @@ Every dict literal in `harness/` whose key says what to do next (`tool`, `hint`,
 |---|---|---|---|---|---|---|---|
 | harness/action_lock.py | tool |  |  |  |  |  | 1 |
 | harness/briefing.py | hint |  |  |  |  | 1 | 1 |
-| harness/briefing.py | note |  |  |  |  | 5 |  |
-| harness/briefing.py | tool |  |  |  |  | 15 | 1 |
+| harness/briefing.py | note |  |  |  |  | 7 | 4 |
+| harness/briefing.py | tool |  |  |  |  | 16 | 1 |
+| harness/briefing.py | {tool, args} | 6 |  |  |  |  |  |
 | harness/compare.py | err |  |  |  |  |  | 1 |
 | harness/compare.py | note |  |  |  |  | 1 |  |
 | harness/game_parts/cities.py | err |  |  |  |  | 3 | 2 |
 | harness/game_parts/cities.py | hint |  |  |  |  | 1 |  |
 | harness/game_parts/cities.py | note |  |  |  |  | 1 |  |
-| harness/game_parts/deals.py | err |  |  |  |  | 44 | 3 |
-| harness/game_parts/deals.py | note |  |  |  |  | 2 |  |
+| harness/game_parts/combat_result.py | note |  |  |  |  | 1 |  |
+| harness/game_parts/deal_items.py | err |  |  |  |  | 19 | 3 |
+| harness/game_parts/deals.py | err |  |  |  |  | 26 | 1 |
+| harness/game_parts/deals.py | note |  |  |  |  | 3 |  |
 | harness/game_parts/diplomacy.py | err |  |  |  |  | 7 | 2 |
 | harness/game_parts/diplomacy.py | hint |  |  |  |  | 1 |  |
 | harness/game_parts/espionage.py | err |  |  |  |  | 1 |  |
@@ -276,39 +283,45 @@ Every dict literal in `harness/` whose key says what to do next (`tool`, `hint`,
 | harness/game_parts/policies.py | note |  |  |  |  | 1 |  |
 | harness/game_parts/popups.py | err |  |  |  |  | 3 |  |
 | harness/game_parts/popups.py | note |  |  |  |  | 1 |  |
-| harness/game_parts/reads.py | err |  |  |  |  | 3 | 1 |
+| harness/game_parts/reads.py | err |  |  |  |  | 9 | 1 |
 | harness/game_parts/support.py | err |  |  |  |  | 2 | 1 |
 | harness/game_parts/trade_routes.py | err |  |  |  |  | 4 | 2 |
 | harness/game_parts/trade_routes.py | note |  |  |  |  | 1 |  |
-| harness/game_parts/turn.py | err |  |  |  |  | 2 | 2 |
-| harness/game_parts/turn.py | hint |  |  |  |  | 5 |  |
-| harness/game_parts/unit_orders.py | err |  |  |  |  | 7 | 4 |
+| harness/game_parts/turn.py | err |  |  |  |  | 2 | 3 |
+| harness/game_parts/turn.py | hint |  |  |  |  | 6 | 2 |
+| harness/game_parts/turn.py | note |  |  |  |  | 1 | 1 |
+| harness/game_parts/unit_orders.py | err |  |  |  |  | 7 | 5 |
 | harness/game_parts/unit_orders.py | hint |  |  |  |  | 3 | 2 |
 | harness/game_parts/unit_orders.py | note |  |  |  |  | 1 |  |
-| harness/game_parts/units.py | err |  |  |  |  | 18 | 3 |
-| harness/game_parts/units.py | note |  |  |  |  | 3 |  |
+| harness/game_parts/unit_successors.py | err |  |  |  |  | 1 |  |
+| harness/game_parts/units.py | err |  |  |  |  | 21 | 3 |
+| harness/game_parts/units.py | note |  |  |  |  | 2 |  |
 | harness/gate.py | also |  |  | 2 |  |  |  |
-| harness/gate.py | clear_with |  | 25 |  |  |  | 2 |
-| harness/gate.py | read_first |  | 23 |  |  |  |  |
-| harness/mcp_server.py | err |  |  |  |  | 12 | 4 |
+| harness/gate.py | clear_with |  | 26 |  |  |  | 2 |
+| harness/gate.py | read_first |  | 24 |  |  |  |  |
+| harness/mcp_server.py | err |  |  |  |  | 12 | 5 |
 | harness/mcp_server.py | hint |  |  |  |  | 1 | 1 |
 | harness/mcp_server.py | tool |  |  |  |  |  | 1 |
 | harness/mcp_tools/batch.py | err |  |  |  |  | 5 | 1 |
 | harness/mcp_tools/batch.py | tool |  |  |  |  |  | 4 |
 | harness/mcp_tools/cities.py | err |  |  |  |  | 3 |  |
 | harness/mcp_tools/cities.py | hint |  |  |  |  | 1 |  |
+| harness/mcp_tools/diplomacy.py | note |  |  |  |  | 1 |  |
 | harness/mcp_tools/front_end.py | hint |  |  |  |  |  | 1 |
 | harness/mcp_tools/policies.py | err |  |  |  |  | 2 |  |
 | harness/mcp_tools/reference.py | err |  |  |  |  | 3 |  |
 | harness/mcp_tools/surface.py | err |  |  |  |  | 3 |  |
 | harness/mcp_tools/surface.py | note |  |  |  |  | 1 | 1 |
 | harness/mcp_tools/surface.py | tool |  |  |  |  |  | 1 |
-| harness/mcp_tools/turn.py | err |  |  |  |  | 8 | 2 |
+| harness/mcp_tools/turn.py | err |  |  |  |  | 8 | 3 |
 | harness/mcp_tools/turn.py | hint |  |  |  |  | 1 | 2 |
+| harness/mcp_tools/units.py | err |  |  |  |  | 1 |  |
+| harness/military.py | note |  |  |  |  | 3 | 3 |
+| harness/notebook_identity.py | hint |  |  |  |  | 1 |  |
 | harness/notes.py | err |  |  |  |  | 12 |  |
 | harness/notes.py | note |  |  |  |  | 1 | 2 |
 | harness/orders.py | hint |  |  |  |  | 12 |  |
-| harness/orders.py | note |  |  |  |  | 7 | 2 |
+| harness/orders.py | note |  |  |  |  | 9 | 2 |
 | harness/orders.py | {tool, args} | 4 |  |  |  |  |  |
 | harness/presence.py | note |  |  |  |  | 1 |  |
 | harness/rows.py | {tool, args} | 1 |  |  |  |  |  |
@@ -362,14 +375,16 @@ The sites stage 1 (#45-#47) turns into rows: a tool named in a reply or a refusa
 | `harness/gate.py:64` | read_first | name | faith_great_person_options |
 | `harness/gate.py:65` | clear_with | name | choose_archaeology |
 | `harness/gate.py:65` | read_first | name | archaeology_options |
-| `harness/gate.py:233` | clear_with | name | load_latest |
-| `harness/gate.py:285` | clear_with | name | dismiss_discussion |
-| `harness/gate.py:285` | read_first | name | discussion |
-| `harness/gate.py:294` | read_first | name | incoming_deal |
-| `harness/gate.py:300` | clear_with | name | respond_discussion |
-| `harness/gate.py:300` | read_first | name | discussion |
-| `harness/gate.py:322` | clear_with | name | set_research |
-| `harness/gate.py:322` | read_first | name | available_research |
+| `harness/gate.py:96` | clear_with | name | answer_scenario_question |
+| `harness/gate.py:96` | read_first | name | scenario_question_options |
+| `harness/gate.py:271` | clear_with | name | load_latest |
+| `harness/gate.py:327` | clear_with | name | dismiss_discussion |
+| `harness/gate.py:327` | read_first | name | discussion |
+| `harness/gate.py:336` | read_first | name | incoming_deal |
+| `harness/gate.py:342` | clear_with | name | respond_discussion |
+| `harness/gate.py:342` | read_first | name | discussion |
+| `harness/gate.py:364` | clear_with | name | set_research |
+| `harness/gate.py:364` | read_first | name | available_research |
 
 ### The runtime's strings
 

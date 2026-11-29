@@ -1,0 +1,43 @@
+{
+ "id": "scenario-1066-normandy-king",
+ "save": "scenario-1066-normandy-king.Civ5Save",
+ "sha256": "26201c45c81cda9db0fa6203ab6ac924630566013eb7dbc47d542659a7a63263",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Normandy",
+ "opponents": [
+  "England",
+  "Norway",
+  "Denmark"
+ ],
+ "turns": 70,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 70,
+  "time_victory": false,
+  "mods": [
+   "1066: Year of Viking Destiny"
+  ],
+  "map_script": "Assets\\dlc\\dlc_04\\Scenarios\\1066scenario\\1066scenario.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 9,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_DOMINATION"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "1066: Year of Viking Destiny",
+  "mod": "daf6f887-3614-4169-a0e5-3ac9bd4ef82b",
+  "side": 1,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

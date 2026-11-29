@@ -1,0 +1,42 @@
+{
+ "id": "scenario-smokyskies-vedria-king",
+ "save": "scenario-smokyskies-vedria-king.Civ5Save",
+ "sha256": "f7a5e43239dd22d2b1fe02417861ec33f751017e17e0f15170246ffa6fadcd92",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Vedria",
+ "opponents": [
+  "Pulias",
+  "Dalmace",
+  "Orlin",
+  "Eruch"
+ ],
+ "turns": 700,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 1000,
+  "time_victory": false,
+  "mods": [
+   "Empires of the Smoky Skies"
+  ],
+  "map_script": "Assets/Maps/Pangaea.lua",
+  "start_era": "ERA_MODERN",
+  "city_states": 10,
+  "world_size": "WORLDSIZE_SMALL",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Empires of the Smoky Skies",
+  "mod": "b103d2e0-3aab-40d7-a2f3-375d2eabfcaf",
+  "side": 4,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

@@ -1,0 +1,46 @@
+{
+ "id": "scenario-mongols-king",
+ "save": "scenario-mongols-king.Civ5Save",
+ "sha256": "351697d9d903c8c46edd550118d585e263e7548d0e2e04fbf5371971c573f664",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Mongolia",
+ "opponents": [
+  "Arabia",
+  "Byzantium",
+  "China",
+  "India",
+  "Japan",
+  "Persia",
+  "Russia",
+  "Jin"
+ ],
+ "turns": 100,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 100,
+  "time_victory": false,
+  "mods": [
+   "Mongol Scenario"
+  ],
+  "map_script": "Assets\\dlc\\dlc_01\\Scenarios\\mongol scenario\\mongolscenario.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 11,
+  "world_size": "WORLDSIZE_SMALL",
+  "seat_row": "HANDICAP_KING",
+  "victories": []
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Rise of the Mongols",
+  "mod": "d565342c-f7b5-495e-9c1d-c05c2d55c8a3",
+  "side": null,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

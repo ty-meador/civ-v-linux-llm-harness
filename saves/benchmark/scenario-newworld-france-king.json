@@ -1,0 +1,47 @@
+{
+ "id": "scenario-newworld-france-king",
+ "save": "scenario-newworld-france-king.Civ5Save",
+ "sha256": "44204fb1babcf27923931e33b27a0dcd6345869e288fd435ebe5d02046992783",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "France",
+ "opponents": [
+  "Spain",
+  "England",
+  "The Inca",
+  "The Aztecs",
+  "The Iroquois",
+  "Old World",
+  "China"
+ ],
+ "turns": 100,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 100,
+  "time_victory": true,
+  "mods": [
+   "Conquest of the New World"
+  ],
+  "map_script": "Assets\\dlc\\dlc_02\\Scenarios\\newworldscenario\\newworld_scenario_mapscript.lua",
+  "start_era": "ERA_MEDIEVAL",
+  "city_states": 6,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Conquest of the New World",
+  "mod": "02453135-2694-47f8-9690-29cca6cce199",
+  "side": 1,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

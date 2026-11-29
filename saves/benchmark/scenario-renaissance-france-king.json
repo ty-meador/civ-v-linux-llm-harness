@@ -1,0 +1,54 @@
+{
+ "id": "scenario-renaissance-france-king",
+ "save": "scenario-renaissance-france-king.Civ5Save",
+ "sha256": "473716ffcaf2969af916e4a4e8924745c70f3d506cc89fd44800b616eb1079f8",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "France",
+ "opponents": [
+  "The Turks",
+  "The Ayyubids",
+  "Sweden",
+  "The Netherlands",
+  "The Almohads",
+  "Russia",
+  "The Celts",
+  "Byzantium",
+  "England",
+  "Spain",
+  "Austria",
+  "Mongolia"
+ ],
+ "turns": 200,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 200,
+  "time_victory": true,
+  "mods": [
+   "Into the Renaissance Scenario"
+  ],
+  "map_script": "Assets\\dlc\\expansion\\Scenarios\\medievalscenario\\medievalworld.civ5map",
+  "start_era": "ERA_MEDIEVAL",
+  "city_states": 25,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME",
+   "VICTORY_DOMINATION",
+   "VICTORY_DIPLOMATIC"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Into the Renaissance",
+  "mod": "8f9d820d-e336-4208-891d-50fdd968cc40",
+  "side": 10,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}
