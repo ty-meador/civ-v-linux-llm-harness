@@ -170,6 +170,11 @@ function H.city_state_actions(minor_id, pid)
                        details = o.GetMajorBullyGoldDetails and o:GetMajorBullyGoldDetails(pid) or nil }
     out.bully_unit = { can = o:CanMajorBullyUnit(pid), unit = "UNIT_WORKER",
                        details = o.GetMajorBullyUnitDetails and o:GetMajorBullyUnitDetails(pid) or nil }
+  else
+    -- The base game's screen has the pledge alone (its citystatediplopopup.lua): a button for a city-state that
+    -- is a friend at least and not yet under this player's protection. It has no button to take the pledge back.
+    out.protecting = Players[pid]:IsProtectingMinor(minor_id)
+    if not out.protecting then out.pledge = { can = o:IsFriends(pid) } end
   end
   out.declare_war = { can = team:CanDeclareWar(o:GetTeam()) }
   pcall(function() out.gift_tile_improvement = H.gift_tile_improvement_status(minor_id, pid) end)
@@ -200,7 +205,11 @@ function H.city_state_action(minor_id, action, pid)
   local function refuse(why) return { ok = false, err = why, state = st } end
   if action == "pledge" then
     if not (st.pledge and st.pledge.can) then return refuse("cannot pledge protection now") end
-    Game.DoMinorPledgeProtection(pid, minor_id, true)
+    if has("city_state_dealings") then
+      Game.DoMinorPledgeProtection(pid, minor_id, true)
+    else
+      Network.SendPledgeMinorProtection(minor_id, true)   -- what the base game's own Pledge button sends
+    end
   elseif action == "revoke_pledge" then
     if not (st.revoke_pledge and st.revoke_pledge.can) then return refuse("cannot withdraw protection now") end
     Game.DoMinorPledgeProtection(pid, minor_id, false)

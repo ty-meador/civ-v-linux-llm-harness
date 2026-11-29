@@ -57,7 +57,10 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     (each game's `puppetcitypopup.lua`): in an older game a liberation was never offered and the player's id
     stood under another name (`city_capture_fields`). A city's hit points are a define in the base game
     (`city_max_hit_points`); a major's original capital is told without the call Brave New World has; only Venice
-    may not annex, and a player has a call for it only in Brave New World (`may_not_annex`).
+    may not annex, and a player has a call for it only in Brave New World (`may_not_annex`). A city-state's
+    screen has the buttons of its rule set: in the base game the pledge of protection alone, for a friend, sent
+    by that game's own call (`Network.SendPledgeMinorProtection`) and with no button to take it back; in Gods &
+    Kings tribute as well, without Brave New World's account of why a demand would be met.
   - **A scenario's own account of the game** (`scenario.lua`, `harness/game_parts/reads.py`; runtime v354). All
     twelve scenarios keep a line of their own on the screen: the turns that are left and what the scenario's
     victory still asks ("Major Civs to Destroy: 5 / Turns Left: 100"). It rides on every turn status and

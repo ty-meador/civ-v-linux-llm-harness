@@ -182,6 +182,53 @@ class RuleSetTests(unittest.TestCase):
         """)
 
 
+class CityStateScreenTests(unittest.TestCase):
+    """The city-state screen's buttons by rule set: the base game has the pledge alone, sent by its own call; Gods &
+    Kings has tribute too, without Brave New World's account of why a demand would be met."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    WORLD = """
+    friends, protecting, pledged, demanded = true, false, {}, {}
+    H.city_state_quests = function() return {} end
+    local minor = { IsMinorCiv = function() return true end, IsAlive = function() return true end, GetTeam = function() return 9 end,
+                    GetName = function() return 'Geneva' end, GetMinorCivFriendshipWithMajor = function() return 35 end,
+                    IsFriends = function() return friends end,
+                    -- Gods & Kings and later
+                    IsProtectedByMajor = function() return protecting end, CanMajorStartProtection = function() return true end,
+                    CanMajorBullyGold = function() return true end, GetMinorCivBullyGoldAmount = function() return 120 end,
+                    CanMajorBullyUnit = function() return false end }
+    Players = { [0] = { GetTeam = function() return 0 end, IsProtectingMinor = function() return protecting end }, [25] = minor }
+    Teams = { [0] = { IsHasMet = function() return true end, IsAtWar = function() return false end,
+                      CanDeclareWar = function() return true end } }
+    Network = { SendPledgeMinorProtection = function(id, on) pledged[#pledged + 1] = 'network ' .. id .. ' ' .. tostring(on) end }
+    Game.DoMinorPledgeProtection = function(pid, id, on) pledged[#pledged + 1] = 'game ' .. pid .. ' ' .. id .. ' ' .. tostring(on) end
+    """
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+
+    def test_the_base_game_has_the_pledge_alone_for_a_friend_and_sends_it_its_own_way(self):
+        self.run_lua(BASE_GAME + self.WORLD + """
+        local st = H.city_state_actions(25, 0)
+        assert(st.ok and st.pledge.can == true and st.protecting == false, H.json(st))
+        assert(st.bully_gold == nil and st.bully_unit == nil and st.revoke_pledge == nil, 'no tribute, no way back: ' .. H.json(st))
+        assert(H.city_state_action(25, 'pledge', 0).ok and pledged[1] == 'network 25 true', H.json(pledged))
+        assert(H.city_state_action(25, 'bully_gold', 0).ok == false, 'tribute is refused where the screen has no such button')
+        friends = false
+        assert(H.city_state_actions(25, 0).pledge.can == false, 'the button is for a friend')
+        protecting = true
+        assert(H.city_state_actions(25, 0).pledge == nil, 'and gone once the pledge is made')
+        """)
+
+    def test_gods_and_kings_has_tribute_without_the_account_of_why_and_pledges_its_own_way(self):
+        self.run_lua(GODS_AND_KINGS + self.WORLD + """
+        local st = H.city_state_actions(25, 0)
+        assert(st.pledge.can == true and st.bully_gold.can == true and st.bully_gold.gold == 120, H.json(st))
+        assert(st.bully_gold.details == nil and st.bully_unit.details == nil, 'the account came with Brave New World')
+        assert(H.city_state_action(25, 'pledge', 0).ok and pledged[1] == 'game 0 25 true', H.json(pledged))
+        """)
+
+
 class UnitedNationsVoteTests(unittest.TestCase):
     """The Diplomatic victory before Brave New World is a vote for one civilization (united_nations.lua). Into the
     Renaissance, a Gods & Kings scenario, moves the United Nations to Philosophy and keeps that victory on: its
