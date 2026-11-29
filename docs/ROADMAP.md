@@ -375,7 +375,8 @@ twenty seeds of five AI finishes. Decided 2026-11-22: the number is given by AI 
 formula), the baseline stays at twenty seeds, and there is no fresh game process for every seed. Later that day the benchmark was named OMTbench and how a player is scored was changed: a run leaves a recording,
 the recording is the submission, the project scores it by a method that is not published, and the built-in AI
 plays no part in a player's score (`docs/BENCHMARK.md`, "How a player is scored"). Milestones after the release:
-2.19.0 Benchmark: the referee, 2.20.0 Benchmark: the pilot, 2.21.0 Benchmark: goal boards, 2.22.0 OMTbench:
+2.19.0 Benchmark: the referee, 2.21.0 Benchmark: the pilot, 2.22.0 Benchmark: goal boards, 2.23.0 OMTbench:
 submissions and the site (recordings sent in and scored on a machine with no network, scores published, a
-benchmark chosen and started from a web page).
+benchmark chosen and started from a web page). The last three were each one number lower until 2026-11-28:
+2.20.0 went out on 2026-11-26 with the tooling, before the pilot.
 

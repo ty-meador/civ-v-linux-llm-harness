@@ -1,0 +1,52 @@
+{
+ "id": "scenario-scrambleforafrica-boer-king",
+ "save": "scenario-scrambleforafrica-boer-king.Civ5Save",
+ "sha256": "2f79148b835bfa98e93c10bc52c39e71865fa2e207c477f3b52639303bc66696",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Boer",
+ "opponents": [
+  "England",
+  "France",
+  "Germany",
+  "Italy",
+  "Portugal",
+  "Egypt",
+  "Morocco",
+  "The Ottomans",
+  "Belgium",
+  "Ethiopia",
+  "The Zulus"
+ ],
+ "turns": 100,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 100,
+  "time_victory": true,
+  "mods": [
+   "Scramble for Africa"
+  ],
+  "map_script": "Assets\\dlc\\expansion2\\Scenarios\\scrambleafricascenario\\randomafrica.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 10,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME",
+   "VICTORY_DOMINATION"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Scramble for Africa",
+  "mod": "f2eb1642-3334-4d2c-8db1-08e6aede3532",
+  "side": 9,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-28"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

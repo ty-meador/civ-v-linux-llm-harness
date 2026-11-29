@@ -140,6 +140,10 @@ class Describe(Folders):
             self.assertIn(why, str(e.exception))
             self.assertEqual(g.left, 1)
 
+    def test_a_save_that_only_a_players_command_plays_needs_no_observer_slot(self):
+        seen = benchmark_save.describe(FakeGame(read(slots=(3, 1, 2, 2))), "board-x", for_the_built_in_ai=False)
+        self.assertEqual(seen["civilization"], "the Celts")
+
     def test_a_save_that_does_not_load_is_refused(self):
         with self.assertRaises(benchmark_run.Refused):
             benchmark_save.describe(FakeGame(loaded={"ok": False, "err": "no such save"}), "nothing")

@@ -78,11 +78,7 @@ class FrontEndMixin:
         time.sleep(1.0)
         # Front-end contexts all exist from boot, and GameSetupScreen exists three times (single player, mods,
         # scenarios): the one just opened is the one that is not hidden.
-        shown = [sid for sid, name in c.states().items() if name == "GameSetupScreen"
-                 and c.exec(sid, "print(ContextPtr:IsHidden())", check=False) == ["false"]]
-        if len(shown) != 1:
-            raise TunerdError(f"expected one visible GameSetupScreen, found {len(shown)}")
-        setup = shown[0]
+        setup = self._wait_shown_state("GameSetupScreen", 10)
         if world_size:      # first: a new world size sets the slots again, and with them the civilization
             # The city-states follow the size, as the screen's own size picker does it (selectmapsize.lua:
             # SetNumMinorCivs(world.DefaultMinorCivs)). Without it a Small map hosted after a Duel kept the Duel's 4
@@ -145,6 +141,81 @@ class FrontEndMixin:
             self._dismiss_load_screen()
             self.detect_seat()
         return settings
+
+    def open_scenario(self, mod_id: str) -> dict:
+        """From the main menu: Single Player > Scenarios > the scenario whose mod is `mod_id`, by the calls the
+        Scenarios menu's Start button makes for the entry selected (the mod activated, PreGame reset, the
+        scenario's own setup screen put up). Says that screen: its Lua state (`state`), the scenario's name on the
+        menu (`name`), the screen's file as the game names it (`file`) and the sides it offers (`sides`: the index
+        its rows carry, the CIVILIZATION_* type and the name the scenario gives that civilization; empty for a
+        scenario with one side and no pick)."""
+        c = self.c
+        c.exec(c.wait_state("MainMenu", 10), "SinglePlayerClick()", check=False)
+        c.exec(c.wait_state("SinglePlayer", 15), "ScenariosClicked()", check=False)
+        time.sleep(2.0)
+        menu = c.wait_state("ScenariosMenu", 15)
+        entry = f"local entry; for _, e in pairs(g_ScenarioList) do if e.ModID == {lua_str(mod_id)} then entry = e end end"
+        found = c.exec(menu, entry + "; if entry then print(entry.DisplayName, entry.File) end")
+        if not found:
+            raise TunerdError(f"the Scenarios menu lists no scenario of the mod {mod_id!r}")
+        name, screen_file = found[0].split("\t")
+        # Activating a mod can swap the whole UI out under the call, so nothing is read from this one's reply.
+        c.exec(menu, entry + """
+            Modding.ActivateSpecificMod(entry.ModID, entry.Version)
+            local file = Modding.GetEvaluatedFilePath(entry.ModID, entry.Version, entry.File).EvaluatedPath
+            PreGame.SetPersistSettings(false)
+            PreGame.Reset()
+            Events.SystemUpdateUI(SystemUpdateUIType.RestoreUI, "ScenariosMenu",
+                                  string.sub(file, 1, #file - #Path.GetExtension(file)))""", check=False, timeout=120)
+        state = self._wait_shown_state(screen_file.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0], 60)
+        out = c.exec(state, f"""
+            local id = {lua_str(mod_id)}
+            print(Modding.GetEvaluatedFilePath(id, Modding.GetActivatedModVersion(id), {lua_str(screen_file)}).EvaluatedPath)
+            local sides, i = ScenarioCivilizations or ktScenarioCivilizations or {{}}, 0
+            while sides[i] do
+                print(i, sides[i], Locale.ConvertTextKey(GameInfo.Civilizations[sides[i]].ShortDescription))
+                i = i + 1
+            end""")
+        sides = [dict(zip(("index", "civilization", "name"), line.split("\t"))) for line in out[1:]]
+        return {"state": state, "name": name, "file": out[0],
+                "sides": [{**side, "index": int(side["index"])} for side in sides]}
+
+    def _wait_shown_state(self, name: str, seconds: float) -> int:
+        """The one Lua state called `name` (any case, any folder before it) that is on screen. A front-end context
+        can exist several times over, and one opened earlier stays, hidden."""
+        c, shown = self.c, []
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            shown = [sid for sid, state in c.states().items()
+                     if state.lower().replace("\\", "/").rsplit("/", 1)[-1] == name.lower()
+                     and c.exec(sid, "print(ContextPtr:IsHidden())", check=False) == ["false"]]
+            if len(shown) == 1:
+                return shown[0]
+            time.sleep(1.0)
+        raise TunerdError(f"expected one visible {name}, found {len(shown)}")
+
+    def close_scenario(self, screen: dict) -> None:
+        """Back from a scenario's setup screen (`screen`, from open_scenario) to the main menu, by the Back buttons
+        of the three screens on the way; the Scenarios menu's is the one that deactivates the mod."""
+        for state, back in ((screen["state"], "OnBack()"), ("ScenariosMenu", "OnBack()"),
+                            ("SinglePlayer", "BackButtonClick()")):
+            self.c.exec(state, back, check=False)
+            time.sleep(1.5)
+
+    def start_scenario(self, screen: dict, start_button: str, side: int | None = None,
+                       handicap: str = "HANDICAP_PRINCE") -> None:
+        """On a scenario's setup screen (`screen`, from open_scenario): the side and the difficulty picked as the
+        screen's rows pick them, then `start_button` run, the Lua of the screen's Start button. That callback has
+        no name to call it by, so the caller hands in its body, read from the game's own file
+        (scripts/benchmark_scenario.py). `side` is an index of the screen's sides; None leaves the pick as the
+        screen has it, a random side where there is a choice. Waits for the game."""
+        picks = f"g_CurrentDifficulty = GameInfo.HandicapInfos[{lua_str(handicap)}].ID\n"
+        if side is not None:
+            picks += f"SetPlayerIndex({int(side)})\n"
+        self.c.exec(screen["state"], picks + start_button, check=False, timeout=120)
+        self.wait_ingame(600)
+        self._dismiss_load_screen()
+        self.detect_seat()
 
     def host_lan(self, game_name: str = "LLM Harness", open_seats: list[int] | None = None, nickname: str | None = None,
                  launch: bool = False, map_script: str | None = None, world_size: str | None = None,

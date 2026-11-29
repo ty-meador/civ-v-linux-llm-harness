@@ -1,0 +1,50 @@
+{
+ "id": "scenario-newworlddeluxe-france-king",
+ "save": "scenario-newworlddeluxe-france-king.Civ5Save",
+ "sha256": "dc1c31245f3df06a4dbe1900149228b8941b22c110a0c7c9b4832e465e418f81",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "France",
+ "opponents": [
+  "Spain",
+  "England",
+  "The Netherlands",
+  "Portugal",
+  "The Inca",
+  "The Aztecs",
+  "The Iroquois",
+  "The Maya",
+  "The Shoshone",
+  "China"
+ ],
+ "turns": 150,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 150,
+  "time_victory": true,
+  "mods": [
+   "Conquest of the New World Deluxe"
+  ],
+  "map_script": "Assets\\dlc\\dlc_07\\Scenarios\\conquest of the new world deluxe\\newworld_scenario_mapscript.lua",
+  "start_era": "ERA_RENAISSANCE",
+  "city_states": 8,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Conquest of the New World Deluxe",
+  "mod": "34fb6c19-10dd-4b65-b143-fd00b2c0826f",
+  "side": 1,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

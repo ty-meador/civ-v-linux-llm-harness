@@ -16,6 +16,33 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
 
 ## Unreleased
 
+- **A scenario's starting saves by one command, and twenty-two more of them** (GitLab #200, #210; the user,
+  2026-11-28: "Lets work on the scenario starting saves"). `scripts/benchmark_scenario.py --host SCENARIO` starts
+  a scenario from its own setup screen on each side a player can take, at King, keeps each save with its
+  manifest under `saves/benchmark/` and enters the side in `benchmarks.json` (`benchmark_set.add`). A side that
+  is kept already is left alone. The harness gained the three calls it stands on: `Game.open_scenario` (the
+  Scenarios menu's Start button for the entry of a mod; says the setup screen and the sides it offers),
+  `Game.start_scenario` (the side and difficulty picked as the screen's rows pick them, then the screen's Start
+  button) and `Game.close_scenario`. A scenario's Start button is a function with no name, so its body is read
+  from the game's own file, in the folder the running game runs in, and run on the screen: the game's code as it
+  ships, with nothing of it copied here. Kept: the twelve sides of Scramble for Africa and the ten of Conquest of
+  the New World Deluxe, with the scenarios' texts (the Deluxe's in two files, its European and American sides
+  being told different rules). The list holds 30 benchmarks. The Deluxe's game has no observer slot (it closes
+  its unused slots), so the built-in AI cannot play a seat of it; a manifest is now refused for a missing
+  observer slot only when the save is one the built-in AI is to play (`benchmark_save.describe`,
+  `for_the_built_in_ai`), which no scenario's is.
+- **Nine of the twelve scenarios cannot be played through the harness, and are not hosted** (live 2026-11-28).
+  A scenario's mod names the expansion it needs and blocks every other: six run on the base game, three on Gods
+  & Kings, three on Brave New World. In Rise of the Mongols (the base game) the scenario started and the
+  runner's read failed on `Game.GetNumActiveLeagues`, the briefing on `Player:GetFaith`, and the read of the
+  units after it took the game down. `benchmark_scenario.py` refuses those nine and says why. 49 of the 73
+  sides wait on a runtime that reads a game without Brave New World.
+- **The report: a benchmark ranked in two groups has two tables** (GitLab #202; the user, 2026-11-28: "Two
+  lists"). Venice's runs that won and its runs that did not are ranked apart, and `benchmark_report.py` now
+  prints them apart: a table of each, a player's line being of its runs of that group. Which benchmarks these
+  are comes from the list (`benchmark_set.is_in_two_groups`, the survival class); a table's `group` in the JSON
+  says which of the two it is, and a run carries whether the game named its seat the winner and by which
+  victory. A winner named by Time is no win.
 - **A whole game is stopped at turn 700, not 330; Venice in two groups; the open game's ask** (GitLab #200,
   #210; the user, 2026-11-26: "Remove the turn limits, why do we limit to 330?", then "Lets set a 700 turn limit
   as the timeout trigger"). The 330 turns were the Quick speed's own number, where a Time victory would fall;

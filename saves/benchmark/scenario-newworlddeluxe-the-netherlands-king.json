@@ -1,0 +1,50 @@
+{
+ "id": "scenario-newworlddeluxe-the-netherlands-king",
+ "save": "scenario-newworlddeluxe-the-netherlands-king.Civ5Save",
+ "sha256": "642fdabc4a10f144ba6288f15e89b269b282b4732c598777cb5410a1bb998a54",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "The Netherlands",
+ "opponents": [
+  "France",
+  "England",
+  "Spain",
+  "Portugal",
+  "The Inca",
+  "The Aztecs",
+  "The Iroquois",
+  "The Maya",
+  "The Shoshone",
+  "China"
+ ],
+ "turns": 150,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_STANDARD",
+  "max_turns": 150,
+  "time_victory": true,
+  "mods": [
+   "Conquest of the New World Deluxe"
+  ],
+  "map_script": "Assets\\dlc\\dlc_07\\Scenarios\\conquest of the new world deluxe\\newworld_scenario_mapscript.lua",
+  "start_era": "ERA_RENAISSANCE",
+  "city_states": 8,
+  "world_size": "WORLDSIZE_LARGE",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Conquest of the New World Deluxe",
+  "mod": "34fb6c19-10dd-4b65-b143-fd00b2c0826f",
+  "side": 3,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-29"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

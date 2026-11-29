@@ -68,6 +68,182 @@
     "VICTORY_DOMINATION"
    ],
    "texts": "scenario-civilwar.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-belgium-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-belgium-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-england-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-england-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-france-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-france-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-germany-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-germany-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-italy-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-italy-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-portugal-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-portugal-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-egypt-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-egypt-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-morocco-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-morocco-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-the-ottomans-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-the-ottomans-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-boer-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-boer-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-ethiopia-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-ethiopia-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-scrambleforafrica-the-zulus-king",
+   "class": "scenario",
+   "save": "scenario-scrambleforafrica-the-zulus-king",
+   "turns": 100,
+   "won_by": "points",
+   "texts": "scenario-scrambleforafrica.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-spain-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-spain-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-europeans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-france-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-france-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-europeans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-england-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-england-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-europeans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-netherlands-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-netherlands-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-europeans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-portugal-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-portugal-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-europeans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-inca-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-inca-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-americans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-aztecs-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-aztecs-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-americans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-iroquois-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-iroquois-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-americans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-maya-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-maya-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-americans.md"
+  },
+  {
+   "id": "scenario-newworlddeluxe-the-shoshone-king",
+   "class": "scenario",
+   "save": "scenario-newworlddeluxe-the-shoshone-king",
+   "turns": 150,
+   "won_by": "points",
+   "texts": "scenario-newworlddeluxe-americans.md"
   }
  ]
 }

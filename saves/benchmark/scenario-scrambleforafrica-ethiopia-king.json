@@ -1,0 +1,52 @@
+{
+ "id": "scenario-scrambleforafrica-ethiopia-king",
+ "save": "scenario-scrambleforafrica-ethiopia-king.Civ5Save",
+ "sha256": "2f71e227bbe7e6a4764747d31e84c88c748b44368a8ebe2bf3aa460441eac010",
+ "kind": "opening",
+ "turn": 0,
+ "seat": 0,
+ "civilization": "Ethiopia",
+ "opponents": [
+  "England",
+  "France",
+  "Germany",
+  "Italy",
+  "Portugal",
+  "Egypt",
+  "Morocco",
+  "The Ottomans",
+  "Boer",
+  "Belgium",
+  "The Zulus"
+ ],
+ "turns": 100,
+ "seeds": 1,
+ "settings": {
+  "handicap": "HANDICAP_KING",
+  "speed": "GAMESPEED_QUICK",
+  "max_turns": 100,
+  "time_victory": true,
+  "mods": [
+   "Scramble for Africa"
+  ],
+  "map_script": "Assets\\dlc\\expansion2\\Scenarios\\scrambleafricascenario\\randomafrica.civ5map",
+  "start_era": "ERA_ANCIENT",
+  "city_states": 10,
+  "world_size": "WORLDSIZE_STANDARD",
+  "seat_row": "HANDICAP_KING",
+  "victories": [
+   "VICTORY_TIME",
+   "VICTORY_DOMINATION"
+  ]
+ },
+ "origin": {
+  "how": "hosted",
+  "scenario": "Scramble for Africa",
+  "mod": "f2eb1642-3334-4d2c-8db1-08e6aede3532",
+  "side": 10,
+  "handicap": "HANDICAP_KING",
+  "at": "2026-11-28"
+ },
+ "game_build": "1.0.3.279(130961)",
+ "baseline": null
+}

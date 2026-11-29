@@ -8,7 +8,9 @@ of its starting save) and number of turns asked, each player's score, its error 
 their turns, and the seconds and tokens a turn. The built-in AI's run is in the same table, named as the
 reference. A scenario that is won on points is scored in those points (saves/benchmark/benchmarks.json says which
 benchmarks are): its table says so and has nothing under "runs for an error of", which is worked out for scores
-between 0 and 1. The report gives scores and says nothing of how they are made.
+between 0 and 1. A benchmark whose runs are ranked in two groups (the survival class: a run that wins stands above
+every run that does not) has two tables, the runs that won and the runs that did not, and a player's line in each
+is of its runs of that group. The report gives scores and says nothing of how they are made.
 
     scripts/benchmark_report.py scores.json --recordings logs/boards
     scripts/benchmark_report.py week-47.json week-48.json --recordings logs/boards --json report.json
@@ -54,6 +56,8 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 SCORE_ROW_KEYS = {"recording", "sha256", "score", "not_scored", "by_turn"}
 TOKENS_READ, TOKENS_WRITTEN = ("new_in", "cache_read", "cache_write"), ("out",)
 FINISHED = "finished"
+WON, NOT_WON = "won", "not_won"     # the two groups of a benchmark ranked in two groups, in the order they stand
+GROUP_WORDS = {WON: ": the runs that won", NOT_WON: ": the runs that did not win", None: ""}
 
 
 class Refused(Exception):
@@ -75,9 +79,9 @@ def recording():
     return _recording
 
 
-def benchmarks_on_points(path: Path | None = None) -> frozenset[str]:
-    """The benchmarks whose score is a scenario's points, from the list of benchmarks (scripts/benchmark_set.py;
-    `path`: another list than the one kept under saves/benchmark)."""
+def benchmarks_that(asked: str, path: Path | None = None) -> frozenset[str]:
+    """The benchmarks of the list of benchmarks that `asked`, a question scripts/benchmark_set.py answers of one
+    benchmark (`path`: another list than the one kept under saves/benchmark)."""
     spec = importlib.util.spec_from_file_location("benchmark_set", Path(__file__).resolve().parent / "benchmark_set.py")
     if spec is None or spec.loader is None or not Path(spec.origin or "").is_file():
         raise Refused("scripts/benchmark_set.py is not beside this script")
@@ -85,9 +89,19 @@ def benchmarks_on_points(path: Path | None = None) -> frozenset[str]:
     spec.loader.exec_module(listed)
     try:
         benchmarks = listed.read() if path is None else listed.read(path)
-        return frozenset(name for name, benchmark in benchmarks.items() if listed.is_on_points(benchmark))
+        return frozenset(name for name, benchmark in benchmarks.items() if getattr(listed, asked)(benchmark))
     except listed.Refused as e:
         raise Refused(str(e)) from None
+
+
+def benchmarks_on_points(path: Path | None = None) -> frozenset[str]:
+    """The benchmarks whose score is a scenario's points."""
+    return benchmarks_that("is_on_points", path)
+
+
+def benchmarks_in_two_groups(path: Path | None = None) -> frozenset[str]:
+    """The benchmarks whose runs are ranked in two groups, the runs that won above the runs that did not."""
+    return benchmarks_that("is_in_two_groups", path)
 
 
 # ------------------------------------------------------------------ the scores file
@@ -168,6 +182,8 @@ def run_of(manifest: dict, row: dict, sha256: str) -> dict:
             "starting_save": row["save"],
             "turns_asked": row.get("turns_asked"), "player": recording().player_of(row), "seed": row.get("run", 0),
             "result": row.get("result"), "end_reason": row.get("end_reason"), "turns_played": row.get("turns_played"),
+            "named_winner": row.get("end_reason") == "game_won" and row.get("winner") == (row.get("end") or {}).get("team"),
+            "victory": row.get("victory") or None,
             "seconds": row.get("seconds"), "tokens_read": tokens_of(row, TOKENS_READ),
             "tokens_written": tokens_of(row, TOKENS_WRITTEN), "harness": (manifest.get("made_with") or {}).get("harness")}
 
@@ -233,19 +249,31 @@ def player_line(player: str, runs: list[dict], points: bool = False) -> dict:
             "recordings": sorted(runs, key=lambda r: (r["seed"], r["sha256"]))}
 
 
-def benchmarks_of(scored: list[dict], on_points: frozenset[str] = frozenset()) -> list[dict]:
-    """The scored runs by what they are runs of: a benchmark and the turns asked of it. A run that names no
-    benchmark is of its starting save, as every run was before one save carried several benchmarks. A player's
-    mean is taken over runs of one such pair only; inside it the players stand by score, the best first.
-    `on_points`: the benchmarks whose scores are a scenario's points."""
-    groups: dict[tuple, dict[str, list[dict]]] = {}
+def won_its_game(run: dict) -> bool:
+    """Whether the run's seat won. The game names a winner by Time when a game's turns run out, whether or not
+    that victory is switched on, and that is no win (docs/BENCHMARK.md, "A scenario through the runner")."""
+    return bool(run["named_winner"]) and run["victory"] != "VICTORY_TIME"
+
+
+def benchmarks_of(scored: list[dict], on_points: frozenset[str] = frozenset(),
+                  in_two_groups: frozenset[str] = frozenset()) -> list[dict]:
+    """The scored runs by what they are runs of: a benchmark and the turns asked of it, and, for a benchmark
+    `in_two_groups`, whether the run won. A run that names no benchmark is of its starting save, as every run was
+    before one save carried several benchmarks. A player's mean is taken over the runs of one such table only;
+    inside it the players stand by score, the best first. `on_points`: the benchmarks whose scores are a
+    scenario's points."""
+    tables: dict[tuple, dict[str, list[dict]]] = {}
     for run in scored:
-        groups.setdefault((run["benchmark"], run["starting_save"], run["turns_asked"]), {}).setdefault(run["player"], []).append(run)
+        group = (WON if won_its_game(run) else NOT_WON) if run["benchmark"] in in_two_groups else None
+        of = (run["benchmark"], run["starting_save"], run["turns_asked"], group)
+        tables.setdefault(of, {}).setdefault(run["player"], []).append(run)
     benchmarks = []
-    for (benchmark, save, turns), players in sorted(groups.items(), key=lambda g: (g[0][0], g[0][1], g[0][2] or 0)):
+    in_order = sorted(tables.items(), key=lambda t: (t[0][0], t[0][1], t[0][2] or 0, t[0][3] != WON))
+    for (benchmark, save, turns, group), players in in_order:
         points = benchmark in on_points
         lines = sorted((player_line(name, runs, points) for name, runs in players.items()), key=lambda p: (-p["score"], p["player"]))
-        benchmarks.append({"benchmark": benchmark, "starting_save": save, "turns_asked": turns, "points": points, "players": lines})
+        benchmarks.append({"benchmark": benchmark, "starting_save": save, "turns_asked": turns, "points": points,
+                           "group": group, "players": lines})
     return benchmarks
 
 
@@ -254,10 +282,11 @@ def by_recording(rows: list[dict]) -> list[dict]:
 
 
 def report_of(scores: dict[str, dict], recordings: dict[str, dict], not_read: list[str],
-              on_points: frozenset[str] = frozenset()) -> dict:
+              on_points: frozenset[str] = frozenset(), in_two_groups: frozenset[str] = frozenset()) -> dict:
     """The whole report as data: what the tables hold, and every score or recording that has no place in them.
     `scores` is by recording name (latest_scores), `recordings` by the sha256 of the file (recordings_under),
-    `on_points` the benchmarks whose scores are a scenario's points (benchmarks_on_points)."""
+    `on_points` the benchmarks whose scores are a scenario's points (benchmarks_on_points), `in_two_groups` the
+    ones whose runs that won and runs that did not are two tables (benchmarks_in_two_groups)."""
     scored, not_scored, no_recording = [], [], []
     for name, row in scores.items():
         sha256 = row["sha256"]
@@ -271,7 +300,8 @@ def report_of(scores: dict[str, dict], recordings: dict[str, dict], not_read: li
             scored.append({**run, "score": row["score"], **({"by_turn": row["by_turn"]} if "by_turn" in row else {})})
     scored_files = {row["sha256"] for row in scores.values()}
     no_score = sorted(f"{run['recording']} ({sha256[:12]})" for sha256, run in recordings.items() if sha256 not in scored_files)
-    return {"format": REPORT_FORMAT, "target_error": TARGET_ERROR, "benchmarks": benchmarks_of(scored, on_points),
+    return {"format": REPORT_FORMAT, "target_error": TARGET_ERROR,
+            "benchmarks": benchmarks_of(scored, on_points, in_two_groups),
             "not_scored": by_recording(not_scored), "no_recording": by_recording(no_recording), "no_score": no_score,
             "not_read": not_read}
 
@@ -290,7 +320,8 @@ def table_of(benchmark: dict) -> list[str]:
     turns = benchmark["turns_asked"]
     # a scenario's points are whole numbers in the hundreds or thousands; a score of the other classes is 0 to 1
     places, scale = (1, ", scored in the scenario's points") if benchmark["points"] else (3, "")
-    lines = [f"## {benchmark['benchmark']}, {turns if turns is not None else 'no number of'} turns asked{scale}", "",
+    title = f"{benchmark['benchmark']}, {turns if turns is not None else 'no number of'} turns asked{scale}"
+    lines = [f"## {title}{GROUP_WORDS[benchmark['group']]}", "",
              f"| player | runs | score | error | spread | runs for an error of {TARGET_ERROR} | played their turns | "
              "seconds a turn | tokens read a turn | tokens written a turn |",
              "|---|---|---|---|---|---|---|---|---|---|"]
@@ -306,8 +337,9 @@ def table_of(benchmark: dict) -> list[str]:
 def markdown_of(report: dict) -> str:
     scored = sum(p["runs"] for b in report["benchmarks"] for p in b["players"])
     lines = ["# OMTbench: the scores", "",
-             f"{scored} scored recordings. A player's score is the mean of its runs of one benchmark and number of "
-             "turns asked. The error is the standard error over those runs and the spread their standard deviation; "
+             f"{scored} scored recordings. A player's score is the mean of its runs in one table: one benchmark and "
+             "number of turns asked, and where a benchmark's runs are ranked in two groups, one group. "
+             "The error is the standard error over those runs and the spread their standard deviation; "
              "one run has neither. Tokens and seconds are over the turns the runs played.", ""]
     for benchmark in report["benchmarks"]:
         lines += table_of(benchmark)
@@ -329,12 +361,12 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         scores = latest_scores([read_scores(path) for path in a.scores])
-        on_points = benchmarks_on_points()
+        on_points, in_two_groups = benchmarks_on_points(), benchmarks_in_two_groups()
     except Refused as e:
         print(e, file=sys.stderr)
         return 2
     recordings, not_read = recordings_under(a.recordings)
-    report = report_of(scores, recordings, not_read, on_points)
+    report = report_of(scores, recordings, not_read, on_points, in_two_groups)
     print(markdown_of(report))
     if a.json:
         a.json.write_text(json.dumps(for_the_site(report), indent=1) + "\n")

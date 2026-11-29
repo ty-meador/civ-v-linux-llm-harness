@@ -17,6 +17,8 @@ written by `scripts/benchmark_save.py`, which reads the save back from the game 
 | `duel-king-rome-huns-a` | opening | 0 | Rome against the Huns, Duel, Pangaea, 4 city-states, King, Domination the only victory | hosted 2026-11-23 by `--host` | not measured |
 | `scenario-civilwar-union-king` | opening | 0 | the Union against the Confederacy, the American Civil War scenario, King, 50 turns | started 2026-11-25 from the scenario's menu, described by `--describe` | not measured |
 | `scenario-civilwar-confederacy-king` | opening | 0 | the Confederacy against the Union, the same scenario | the same | not measured |
+| `scenario-scrambleforafrica-<side>-king`, twelve | opening | 0 | each of the twelve sides of the Scramble for Africa scenario against the other eleven, 10 city-states, King, 100 turns | hosted 2026-11-28 by `scripts/benchmark_scenario.py --host scrambleforafrica` | not measured |
+| `scenario-newworlddeluxe-<side>-king`, ten | opening | 0 | each of the ten sides of the Conquest of the New World Deluxe scenario, King, 150 turns; the scenario makes its map anew at every start, so the ten saves are ten maps | hosted 2026-11-28 by `scripts/benchmark_scenario.py --host newworlddeluxe` | not measured |
 
 Only the first has the built-in AI's study behind it (its share of AI finishes won; `docs/BENCHMARK.md`). A save
 with `"baseline": null` in its manifest has none. How a player's runs on these saves are scored is in
@@ -31,8 +33,10 @@ the table.
 
 - `briefings/`: what a benchmark's player is told once, at the start of the run: how a run is ranked, then what
   is asked. One file for each victory type, one for the open game, one for Venice.
-- `scenario-civilwar.md`: a scenario has no briefing. Its player is given the game's own description, victory
-  conditions and special rules, and can read them at any time.
+- `scenario-<scenario>.md`: a scenario has no briefing. Its player is given the game's own description, victory
+  conditions and special rules, and can read them at any time. Conquest of the New World Deluxe tells its
+  European and its American sides different rules, so it has a file for each; both end with the text of the
+  scenario's in-game Briefing screen, which the game's own texts send the player to.
 
 `scripts/benchmark_run.py --benchmark <id>` plays a benchmark; `{briefing}` and `{texts}` in the player's command
 are these files.
@@ -83,3 +87,13 @@ A scenario's save is a game with a mod active: its manifest names the mod (`sett
 loads it from `ModdedSaves/single`, and `--install` puts it there. `scenario-civilwar.md` is the scenario's
 description, victory conditions and special rules in the game's own words (its Dawn of Man text, from the game's
 text files); a player of the scenario is given that file and can read it at any time.
+
+A scenario's starting saves are made by one command, one save for each side a player can take, at King:
+
+    scripts/benchmark_scenario.py --host scrambleforafrica
+
+It starts the scenario from its own setup screen on each side in turn, keeps the save with its manifest here and
+enters the side in `benchmarks.json`. A side that is kept already is left alone. Only the three scenarios that
+run on Brave New World are hosted (the American Civil War, Scramble for Africa, Conquest of the New World
+Deluxe): the harness cannot read a game on the base game's or on Gods & Kings' rules yet, and the command refuses
+the other nine (`docs/BENCHMARK.md`, "The twelve scenarios").

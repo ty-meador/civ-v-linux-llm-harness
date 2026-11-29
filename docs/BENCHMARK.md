@@ -272,6 +272,14 @@ no score yet, a file that is no recording.
 Runs are set side by side only when they are runs of the same starting save **and** the same number of turns
 asked. A hundred turns and a whole game from one opening are two tables.
 
+A benchmark whose runs are ranked in two groups (the survival class, Venice) has two tables there: the runs that
+won, then the runs that did not (the user, 2026-11-28: "Two lists"). A player's line in each is of its runs of
+that group alone, since a mean over a win and a loss would say nothing of either. Which benchmarks these are comes
+from the list of benchmarks (`benchmark_set.is_in_two_groups`), and a table's `group` in the JSON says which of
+the two it is. A run has won when the game names the seat's team the winner by a victory other than Time: the
+game names a winner by Time when its turns run out, whether or not that victory is switched on ("A scenario
+through the runner" below).
+
 `--json FILE` writes the same report as data, for the site: the tables, each run under its player (its `by_turn`
 where the scores file had one) and what was given no score. Only named fields of a run's row go into it. The
 command line a player was started by, and every path of this machine, stay out.
@@ -296,7 +304,9 @@ The user set out four classes. A class says what the player is asked, how a run 
 There is no Time victory benchmark. The open game is played on the victory-type map (`small-king-poland-b`, the
 user, 2026-11-26: "open game moves to poland map"), so that the two can be set side by side; the Germany save is
 not in the set. Every scenario the game ships is in the set, on every side a player can take, at King (the user,
-the same day); the two sides of the American Civil War are the ones with a starting save so far.
+the same day). Twenty-four of the seventy-three sides have a starting save (2026-11-28): the sides of the three
+scenarios that run on Brave New World. The other nine scenarios run on the base game or on Gods & Kings, and the
+harness cannot read such a game yet ("The twelve scenarios" below).
 
 **The list of benchmarks (2026-11-26).** A starting save is a game; a benchmark is a starting save and what is
 asked on it, and one save carries several: the four victory types and the open game are five benchmarks of
@@ -316,6 +326,8 @@ the game names the seat's win by and the scenario's turn limit.
 | `small-king-venice-a` | survival | to win, and failing that to survive as many turns as possible | `briefings/survival-venice.md` |
 | `scenario-civilwar-union-king` | scenario, a goal | the enemy capital inside 50 turns | `scenario-civilwar.md` |
 | `scenario-civilwar-confederacy-king` | scenario, a goal | the same | `scenario-civilwar.md` |
+| `scenario-scrambleforafrica-<side>-king`, twelve | scenario, points | the most points after 100 turns | `scenario-scrambleforafrica.md` |
+| `scenario-newworlddeluxe-<side>-king`, ten | scenario, points | the most points after 150 turns | `scenario-newworlddeluxe-europeans.md` for the five European sides, `scenario-newworlddeluxe-americans.md` for the five American |
 
 A benchmark's id is its starting save's id, with what is asked after it where the save carries more than one.
 `scripts/benchmark_run.py --benchmark ID` plays one: the benchmark's save is loaded, the run's row and the first
@@ -384,32 +396,64 @@ beside a victory-type benchmark as a reference (the user, 2026-11-26): a run pas
 recording packs under that name and `check` finds nothing that differs (the starting save is the one kept here,
 the game file is of this run). No model has played a victory-type benchmark yet.
 
-**The twelve scenarios, read from the game's files (2026-11-26; no scenario but the Civil War has been
-started).** Each is a mod with its own setup screen; every one offers the difficulty, King included. A scenario's
+**The twelve scenarios, read from the game's files (2026-11-26; four have been started, see below).** Each is a mod with its own setup screen; every one offers the difficulty, King included. A scenario's
 own Lua names the winner (`Game.SetWinner`), each under a victory type of its choosing, so the type a row reads
 is a label of that scenario and says little by itself: three scenarios name a win on points "Domination", and
 Empires of the Smoky Skies names its goal "Time". Where a scenario is won on points, the points are the game's
 own score (`Player:GetScore()`, fed by the scenario), which a game file has for every player on every turn.
 
-| scenario | sides a player can take | turn limit | how it is won | the win is named |
-|---|---|---|---|---|
-| Rise of the Mongols | 1 | 100 | a goal: 5 of the 9 civilizations destroyed (at King) | Domination |
-| Conquest of the New World | 6 | 100 | points: the first to 1000; the game is ended at turn 100 | Domination |
-| Paradise Found | 4 | none | a goal: the first to 18 social policies, or the last one alive | Cultural, or Domination |
-| 1066: Year of Viking Destiny | 4 | 70 | a goal: London held with the Domesday Book in it | Domination |
-| Samurai Invasion of Korea | 4 | 100 | a goal for each side; if nobody reaches one, the most points at turn 100 | Domination |
-| Wonders of the Ancient World | 5 | none | points, at the moment the ninth Wonder is built | Time |
-| Conquest of the New World Deluxe | 10 | 150 | points at the turn limit | by the game, Time |
-| Fall of Rome | 8 | 70 | points at the turn limit | Domination |
-| Into the Renaissance | 12 | 200 | points at the turn limit | Time |
-| Empires of the Smoky Skies | 5 | none | a goal: three of the five Titles, held for five updates | Time |
-| American Civil War | 2 | 50 | a goal: the enemy capital | Domination |
-| Scramble for Africa | 12 | 100 | points at the turn limit | Time |
+| scenario | runs on | sides a player can take | turn limit | how it is won | the win is named |
+|---|---|---|---|---|---|
+| Rise of the Mongols | the base game | 1 | 100 | a goal: 5 of the 9 civilizations destroyed (at King) | Domination |
+| Conquest of the New World | the base game | 6 | 100 | points: the first to 1000; the game is ended at turn 100 | Domination |
+| Paradise Found | the base game | 4 | none | a goal: the first to 18 social policies, or the last one alive | Cultural, or Domination |
+| 1066: Year of Viking Destiny | the base game | 4 | 70 | a goal: London held with the Domesday Book in it | Domination |
+| Samurai Invasion of Korea | the base game | 4 | 100 | a goal for each side; if nobody reaches one, the most points at turn 100 | Domination |
+| Wonders of the Ancient World | the base game | 5 | none | points, at the moment the ninth Wonder is built | Time |
+| Conquest of the New World Deluxe | Brave New World | 10 | 150 | points at the turn limit | by the game, Time |
+| Fall of Rome | Gods & Kings | 8 | 70 | points at the turn limit | Domination |
+| Into the Renaissance | Gods & Kings | 12 | 200 | points at the turn limit | Time |
+| Empires of the Smoky Skies | Gods & Kings | 5 | none | a goal: three of the five Titles, held for five updates | Time |
+| American Civil War | Brave New World | 2 | 50 | a goal: the enemy capital | Domination |
+| Scramble for Africa | Brave New World | 12 | 100 | points at the turn limit | Time |
 
-Seventy-three sides in all. Not settled by the files, to be read in a started game: the game speed of Korea and
-of Scramble for Africa (the map and the menu disagree); whom the game names when the New World's and Korea's
-turns run out; which victory types are on in Fall of Rome. Every scenario puts up text popups of its own that
-have to be closed.
+Seventy-three sides in all. Not settled by the files, to be read in a started game: the game speed of Korea
+(the map and the menu disagree; Scramble for Africa, where they also do, plays at Quick, the map's speed, read
+live 2026-11-28); whom the game names when the New World's and Korea's turns run out; which victory types are on
+in Fall of Rome. Every scenario puts up text popups of its own that have to be closed.
+
+**A scenario's starting saves by one command (2026-11-28).** `scripts/benchmark_scenario.py --host SCENARIO`
+makes one save for each side a player can take, at King. It starts the scenario as a player does: the scenario
+chosen on the Scenarios menu (`Game.open_scenario`: the mod activated, the scenario's own setup screen put up,
+the sides read off it), the side and the difficulty picked as the screen's rows pick them, and the screen's
+Start button (`Game.start_scenario`). The twelve Start buttons differ (a scenario map or a map script, the
+victory types, the speed, the slots of the civilizations that cannot be played), and each is a function with no
+name, so there is nothing to call. The command reads the button's body out of the game's own Lua file, found
+under the folder the running game runs in, and runs it on the screen: the game's code as shipped, none of it
+copied into this repository. A game that comes up on another side than the one asked for is not saved. The
+side's save is kept with its manifest like any starting save, named `scenario-<scenario>-<side>-king`, and
+entered in the list of benchmarks with the scenario's turns, how it is won and its texts. A side that is kept
+already is left alone, since a recording names its save by the hash. A side takes about 75 seconds: the game
+started, saved, left, and loaded once more to be read. The map is whatever the scenario's screen opens with; the
+New World Deluxe makes its map anew at every start, so its ten saves are ten maps.
+
+Read from the saves (2026-11-28). Scramble for Africa: twelve civilizations and 10 city-states, Quick speed, 100
+turns, Time and Domination switched on. The New World Deluxe: eleven civilizations (China the eleventh, which no
+player can take) and 8 city-states, Standard speed, 150 turns, a Large map made by the scenario's script, Time the only victory
+type switched on. The Deluxe closes its unused slots, so its game has no observer slot: the built-in AI cannot
+be given a seat of it ("The game needs an observer slot" below), and the runner refuses to try. A player's
+command needs no such slot, and no scenario benchmark has a run of the built-in AI beside it (the user,
+2026-11-26), so `benchmark_save.describe` asks for the slot only of a save the built-in AI is to play.
+
+**Nine of the twelve cannot be played through the harness (live 2026-11-28).** A scenario's mod names the
+expansion it needs and blocks every other, so six scenarios run on the base game, three on Gods & Kings and three
+on Brave New World ("runs on" above). The harness reads a game through calls that only Brave New World has. Rise
+of the Mongols, on the base game, started as asked (Mongolia, turn 0 of 100, King, Standard speed, nine
+civilizations, the observer slots there); then the runner's own read failed on `Game.GetNumActiveLeagues`, the
+briefing on `Player:GetFaith`, and the read of the units after it took the game down. The command refuses those
+nine scenarios and says why: a starting save nobody can be given is no benchmark. So twenty-four sides have a
+starting save, the two of the Civil War, the twelve of Scramble for Africa and the ten of the New World Deluxe,
+and forty-nine wait on a runtime that reads a game without Brave New World.
 
 Three of the twelve do not fit "a goal or points" as they stand, and the user settled each (2026-11-26). Korea,
 a goal and points both, is scored on its points: its score already holds 5000 for whoever has Seoul and Beijing.
@@ -467,8 +511,9 @@ Each has its recording, packed and checked (`logs/boards/scenario-civilwar-*-kin
 turns 10 to 40 and the end.
 
 Not looked at yet: the built-in AI playing a scenario's seat (the autoplay of "Autoplay, checked live" needs an
-observer slot). No scenario but this one has been started; the other eleven are read from their files only
-("The twelve scenarios" above).
+observer slot). No scenario but the Civil War has been played; Scramble for Africa and the New World Deluxe have
+been started and saved on every side, Rise of the Mongols started and found unreadable, and the other eight are
+read from their files only ("The twelve scenarios" above).
 
 ### A map kept as data (2026-11-26)
 

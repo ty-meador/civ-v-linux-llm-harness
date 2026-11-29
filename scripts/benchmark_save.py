@@ -80,16 +80,20 @@ def script_as_published(script: str) -> str:
     return script if script.lower().startswith("assets") else script.replace("/", "\\").rsplit("\\", 1)[-1]
 
 
-def describe(g, name: str, seat: int | None = None, map_data: dict | None = None) -> dict:
-    """Load `name`, read what it holds, leave. Refuses a save a player could not be given: no single human seat, no
-    observer slot, or a seat that is dead; and, with `map_data`, a save whose map is not that map."""
+def describe(g, name: str, seat: int | None = None, map_data: dict | None = None,
+             for_the_built_in_ai: bool = True) -> dict:
+    """Load `name`, read what it holds, leave. Refuses a save a player could not be given: no single human seat, a
+    seat that is dead, a game already won; and, with `map_data`, a save whose map is not that map. A save
+    `for_the_built_in_ai` also needs an observer slot: the engine playing a seat needs one, a player's command
+    does not (`benchmark_run.run_player` asks for none)."""
     loaded = g.load_save(name)
     if not loaded.get("ok"):
         raise run.Refused(f"the save did not load: {loaded.get('err') or loaded}")
     try:
         read = g.q(run.READ)
         seat = run.find_seat(read, seat)
-        run.check_observer_slot(read, seat)
+        if for_the_built_in_ai:
+            run.check_observer_slot(read, seat)
         me = next(p for p in read["players"] if p["id"] == seat)
         if not me["alive"]:
             raise run.Refused(f"the seat is dead on turn {read['turn']} of this save")

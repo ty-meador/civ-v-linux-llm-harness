@@ -56,9 +56,10 @@ class Files(unittest.TestCase):
         path.write_text(json.dumps({"format": report.SCORES_FORMAT, "scores": rows, **kw}))
         return path
 
-    def report(self, *rows, on_points=frozenset()) -> dict:
+    def report(self, *rows, on_points=frozenset(), in_two_groups=frozenset()) -> dict:
         found, not_read = report.recordings_under([self.recordings])
-        return report.report_of(report.latest_scores([report.read_scores(self.scores(list(rows)))]), found, not_read, on_points)
+        return report.report_of(report.latest_scores([report.read_scores(self.scores(list(rows)))]), found, not_read,
+                                on_points, in_two_groups)
 
     def run_main(self, *argv) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
@@ -189,6 +190,45 @@ class Report(Files):
         with self.assertRaises(report.Refused):
             report.benchmarks_on_points(listed)
         self.assertIsInstance(report.benchmarks_on_points(), frozenset)      # the list kept under saves/benchmark reads
+
+    def test_a_benchmark_ranked_in_two_groups_has_a_table_of_the_runs_that_won_and_one_of_those_that_did_not(self):
+        """The user, 2026-11-28: "Two lists". A run that wins stands above every run that does not, so the two are
+        not one ranking, and a player's mean over a win and a loss would say nothing of either."""
+        won = {"end_reason": "game_won", "winner": 0, "victory": "VICTORY_SPACE_RACE", "end": {"team": 0}, "turns_played": 237}
+        dead = {"end_reason": "seat_dead", "winner": -1, "victory": "", "end": {"team": 0}, "turns_played": 140}
+        rows = [{**self.packed(save="venice", player="claude/opus", **won), "score": 0.93},
+                {**self.packed(save="venice", player="claude/opus", run=1, **dead), "score": 0.16},
+                {**self.packed(save="venice", player="claude/sonnet", **dead), "score": 0.18}]
+        made = self.report(*rows, in_two_groups=frozenset({"venice"}))
+        self.assertEqual([(b["benchmark"], b["group"], [(p["player"], p["runs"], p["score"]) for p in b["players"]])
+                          for b in made["benchmarks"]],
+                         [("venice", "won", [("claude/opus", 1, 0.93)]),
+                          ("venice", "not_won", [("claude/sonnet", 1, 0.18), ("claude/opus", 1, 0.16)])])
+        printed = report.markdown_of(made)
+        self.assertLess(printed.index("## venice, 100 turns asked: the runs that won"),
+                        printed.index("## venice, 100 turns asked: the runs that did not win"))
+
+    def test_a_winner_named_by_time_or_another_teams_win_is_no_win(self):
+        """The game names a winner by Time when its turns run out, whether or not that victory is switched on."""
+        by_time = {"end_reason": "game_won", "winner": 0, "victory": "VICTORY_TIME", "end": {"team": 0}}
+        anothers = {"end_reason": "game_won", "winner": 1, "victory": "VICTORY_DOMINATION", "end": {"team": 0}}
+        rows = [{**self.packed(save="venice", **by_time), "score": 0.5}, {**self.packed(save="venice", run=1, **anothers), "score": 0.3}]
+        made = self.report(*rows, in_two_groups=frozenset({"venice"}))
+        self.assertEqual([(b["group"], b["players"][0]["runs"]) for b in made["benchmarks"]], [("not_won", 2)])
+
+    def test_any_other_benchmark_is_one_table_whoever_won(self):
+        won = {"end_reason": "game_won", "winner": 0, "victory": "VICTORY_SPACE_RACE", "end": {"team": 0}}
+        made = self.report({**self.packed(**won), "score": 0.9}, {**self.packed(run=1), "score": 0.5})
+        self.assertEqual([(b["group"], b["players"][0]["runs"]) for b in made["benchmarks"]], [(None, 2)])
+        self.assertIn("## start-a, 100 turns asked\n", report.markdown_of(made))
+
+    def test_the_benchmarks_ranked_in_two_groups_come_from_the_list_of_benchmarks(self):
+        listed = self.dir / "benchmarks.json"
+        listed.write_text(json.dumps({"format": 1, "benchmarks": [
+            {"id": "venice", "save": "venice", "turns": 700, "class": "survival", "briefing": "venice.md"},
+            {"id": "start-a-open", "save": "start-a", "turns": 700, "class": "open", "briefing": "open.md"}]}))
+        self.assertEqual(report.benchmarks_in_two_groups(listed), frozenset({"venice"}))
+        self.assertEqual(report.benchmarks_in_two_groups(), frozenset({"small-king-venice-a"}))
 
     def test_two_benchmarks_of_one_starting_save_are_two_tables(self):
         """A run that names no benchmark is of its starting save, as every run was before a save carried several."""

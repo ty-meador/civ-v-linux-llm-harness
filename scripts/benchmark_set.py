@@ -112,6 +112,21 @@ def read(path: Path = LIST) -> dict[str, dict]:
     return {entry["id"]: entry for entry in data["benchmarks"]}
 
 
+def add(entry: dict, path: Path = LIST) -> None:
+    """Put a benchmark at the end of the list. One that is there already, the same, is left; refused when the
+    entry is not a benchmark or the list holds another under its id."""
+    faults = faults_of(entry)
+    if faults:
+        raise Refused(f"not added to {path}: " + "; ".join(faults))
+    benchmarks = read(path)
+    if entry["id"] in benchmarks:
+        if benchmarks[entry["id"]] != entry:
+            raise Refused(f"{path} holds another benchmark {entry['id']!r}; nothing was changed")
+        return
+    listed = {"format": FORMAT, "benchmarks": [*benchmarks.values(), entry]}
+    Path(path).write_text(json.dumps(listed, indent=1) + "\n")
+
+
 def named(name: str, path: Path = LIST) -> dict:
     """One benchmark of the list."""
     benchmarks = read(path)
@@ -145,6 +160,12 @@ def is_on_points(benchmark: dict) -> bool:
     """Whether a run of the benchmark is scored in a scenario's own points and not on the scale of 0 to 1 that
     every other benchmark's score is on."""
     return benchmark["class"] == "scenario" and benchmark["won_by"] == "points"
+
+
+def is_in_two_groups(benchmark: dict) -> bool:
+    """Whether the benchmark's runs are ranked in two groups: a run that wins the game above every run that does
+    not, whatever became of the civilization (the survival class; the user, 2026-11-26)."""
+    return benchmark["class"] == "survival"
 
 
 def line_of(benchmark: dict) -> str:

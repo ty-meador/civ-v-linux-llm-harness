@@ -74,6 +74,29 @@ class TheList(unittest.TestCase):
         self.assertIn("start-a-science is there more than once", self.refused(VICTORY, VICTORY))
         self.assertIn("not a list of benchmarks of format 1", self.refused(VICTORY, format=2))
 
+    def test_a_benchmark_is_added_at_the_end_and_one_that_is_there_the_same_is_left(self):
+        path = self.written(VICTORY)
+        benchmark_set.add(SCENARIO, path)
+        self.assertEqual(list(benchmark_set.read(path)), ["start-a-science", "scenario-x"])
+        written = path.read_text()
+        benchmark_set.add(SCENARIO, path)
+        self.assertEqual(path.read_text(), written)
+
+    def test_an_entry_that_is_no_benchmark_or_whose_id_is_anothers_is_not_added(self):
+        path = self.written(VICTORY)
+        written = path.read_text()
+        for wrong, why in (({**SCENARIO, "won_by": "luck"}, "won_by is none of"),
+                           ({**SCENARIO, "id": "start-a-science"}, "holds another benchmark 'start-a-science'")):
+            with self.assertRaises(benchmark_set.Refused) as caught:
+                benchmark_set.add(wrong, path)
+            self.assertIn(why, str(caught.exception))
+        self.assertEqual(path.read_text(), written)
+
+    def test_only_the_survival_class_is_ranked_in_two_groups(self):
+        survival = {**VICTORY, "class": "survival"}
+        self.assertTrue(benchmark_set.is_in_two_groups(survival))
+        self.assertFalse(benchmark_set.is_in_two_groups(VICTORY) or benchmark_set.is_in_two_groups(SCENARIO))
+
     def test_a_benchmark_the_list_does_not_have_is_refused_with_the_ones_it_has(self):
         with self.assertRaises(benchmark_set.Refused) as caught:
             benchmark_set.named("start-b", self.written(VICTORY))
