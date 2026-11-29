@@ -455,6 +455,16 @@ nine scenarios and says why: a starting save nobody can be given is no benchmark
 starting save, the two of the Civil War, the twelve of Scramble for Africa and the ten of the New World Deluxe,
 and forty-nine wait on a runtime that reads a game without Brave New World.
 
+How much of the runtime that is, measured the same night: every game call the runtime's Lua names was looked up
+(not called) in a Brave New World game, in Rise of the Mongols and in Fall of Rome, on a player, a team, a city, a
+unit and a plot and in the game's global tables. Of the calls Brave New World has, the base game lacks 126
+methods and 23 functions of `Game`, named at 289 places in 29 of the runtime's 44 files (religion, the empire's
+yields, city-states, the choices, espionage, trade routes, the World Congress, victory); Gods & Kings lacks 61
+and 12, at 140 places in 23 files (trade routes, tourism and great works, ideology, the World Congress). Nine and
+six of the database tables the runtime reads are missing too. The count is a floor: 40 of the 654 method names
+were not looked up, and the objects of a league and of a deal were not among the five. Which call took the game
+down in Rise of the Mongols is not found.
+
 Three of the twelve do not fit "a goal or points" as they stand, and the user settled each (2026-11-26). Korea,
 a goal and points both, is scored on its points: its score already holds 5000 for whoever has Seoul and Beijing.
 The first New World, a race to 1000 points, is scored by the turn count, as a goal: a win is the 1000 reached,
