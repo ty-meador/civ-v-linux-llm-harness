@@ -148,9 +148,18 @@ class NotebookMixin:
         summary = self.summary()
         cities = self.cities()
         units = self.units()
+        include_rules = not base.get("comparable") or since == "turn"
+        if include_rules and isinstance(board.get("victory_progress"), dict):
+            # With the table that opens an instance, what the Victory Progress screen says in its own words.
+            try:
+                screen = self.victory_screen()
+                if screen:
+                    board["victory_progress"]["screen"] = screen
+            except Exception as e:  # the screen read must never cost the briefing
+                board["victory_progress"]["screen_error"] = f"{type(e).__name__}: {e}"
         out, snap = B.build(ts, summary if isinstance(summary, dict) else {}, cities if isinstance(cities, list) else [],
                             units if isinstance(units, list) else [], board, base, prev, events, limit,
-                            include_rules=not base.get("comparable") or since == "turn", detail=detail)
+                            include_rules=include_rules, detail=detail)
         lost = ((out.get("changes") or {}).get("territory") or {}).get("lost")
         if lost:
             # Land I held at the baseline and do not now (a Citadel, a city lost): one extra read, only then,

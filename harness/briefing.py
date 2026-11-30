@@ -689,16 +689,20 @@ RULE_SET_NOTE = ("this game is played by a rule set older than Brave New World: 
                  "exist in it, no read mentions them, and a read or an order of one of them is refused")
 VICTORY_PROGRESS_NOTE = (
     "where every civilization stands toward each victory this game can be won by, as the Victory Progress screen, the "
-    "Culture Overview and the World Congress show it this turn; `needs` says what each victory takes. A civilization "
-    "you have not met is listed without its name, and without the columns those screens keep for civilizations you "
-    "have met. Shown with the briefing that opens an instance.")
+    "Culture Overview and the World Congress show it this turn; `needs` says what each victory takes, `screen` is "
+    "the Victory Progress screen's front page in its own words, with your score line by line. A civilization you "
+    "have not met is listed without its name, and without the columns those screens keep for civilizations you "
+    "have met. Shown with the briefing that opens an instance; state(what='screen', view='victory') reads it on "
+    "any turn.")
 
 
-# The same table in a game on rules older than Brave New World, which has neither of the two other screens.
+# The same table in a game on an older rule set: the Victory Progress screen is the only one of the three it has.
 VICTORY_PROGRESS_NOTE_OLDER_RULES = (
     "where every civilization stands toward each victory this game can be won by, as the Victory Progress screen "
-    "shows it this turn; `needs` says what each victory takes. A civilization you have not met is listed without "
-    "its name. Shown with the briefing that opens an instance.")
+    "shows it this turn; `needs` says what each victory takes, `screen` is the screen's front page in its own "
+    "words, with your score line by line under the game's own captions. A civilization you have not met is listed "
+    "without its name. Shown with the briefing that opens an instance; state(what='screen', view='victory') reads "
+    "it on any turn.")
 
 
 def only_domination(capitals: list) -> dict:

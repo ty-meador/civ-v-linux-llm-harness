@@ -4,6 +4,7 @@
 -- Live t444: "Venice only needs ... 2 more civilizations to win a Culture Victory" with no way to see which.
 local city_max_hit_points, has = H._ns.city_max_hit_points, H._ns.has
 local is_original_major_capital = H._ns.is_original_major_capital
+local united_nations_votes, votes_a_scenario_adds = H._ns.united_nations_votes, H._ns.votes_a_scenario_adds
 function H.culture_overview(pid)
   local me = Players[pid]
   local myTeam = Teams[me:GetTeam()]
@@ -321,7 +322,11 @@ end
 --   science     its space race list: Apollo and the parts in the ship, every civilization, an unmet one unnamed
 --   culture     the Culture Overview's victory tab: influential on how many of how many; met civilizations only
 --   diplomatic  the World Congress's member column (delegates, an unmet member unnamed) and the Victory Progress
---               screen's delegates needed and turns until the World Leader vote
+--               screen's delegates needed and turns until the World Leader vote; before Brave New World the votes
+--               the screen counts for each civilization in a United Nations vote
+--   time        the screen's score list (an unmet civilization's score too) and the turns that are left
+-- What the screen says in words of its own is read off the screen, in Python (reads.py, victory_screen): four
+-- scenarios replace it, and one of them hides what its vote takes.
 -- A victory the game's options do not allow has no column. `H.victory_watch` stays the alarm; this is the table.
 local UNMET_CIVILIZATION = "an unmet civilization"
 
@@ -405,14 +410,26 @@ function H.victory_progress(pid)
     end)
   end
 
-  if allowed("VICTORY_DIPLOMATIC") then
+  if allowed("VICTORY_TIME") then
+    for i, row in pairs(by_player) do
+      if Players[i]:IsAlive() then row.score = Players[i]:GetScore() end
+    end
+    out.needs.time = "the highest score when the last turn ends (turns_remaining)"
+    out.needs.turns_remaining = math.max(0, Game.GetMaxTurns() - Game.GetElapsedGameTurns())
+  end
+
+  if allowed("VICTORY_DIPLOMATIC") and not has("world_congress") then
+    for i, row in pairs(by_player) do
+      local team = Players[i]:GetTeam()
+      if Players[i]:IsAlive() then row.votes = united_nations_votes(Teams[team]) + votes_a_scenario_adds(team) end
+    end
+    out.needs.diplomatic = "the vote the Victory Progress screen describes in its own words (screen.diplomatic); "
+      .. "`votes` is what the screen counts for each civilization now"
+  end
+
+  if allowed("VICTORY_DIPLOMATIC") and has("world_congress") then
     pcall(function()
       local needed = Game.GetVotesNeededForDiploVictory()
-      if not has("world_congress") then
-        out.needs.votes = needed
-        out.needs.diplomatic = needed .. " votes in a United Nations vote; there is none before the United Nations is built"
-        return
-      end
       out.needs.delegates = needed
       local league = Game.GetNumActiveLeagues() > 0 and Game.GetActiveLeague() or nil
       local united_nations = league ~= nil and Game.IsUnitedNationsActive()
@@ -432,5 +449,7 @@ function H.victory_progress(pid)
       end
     end)
   end
+  -- Fall of Rome and Empires of the Smoky Skies allow no victory type: the scenario names its winner itself.
+  if next(out.needs) == nil then out.needs = nil end
   return out
 end

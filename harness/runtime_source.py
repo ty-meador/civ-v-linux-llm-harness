@@ -39,6 +39,7 @@ MANIFEST: tuple[str, ...] = (
                               #   require_revealed_plot, selected_is, net_unit_message, push_mission, do_command
     "rules.lua",              # the rule set of the loaded game: which systems it has (shared locals: has, no_system),
                               #   its yields (yields), the refusal of a system's own entries (H.guard_system_entries)
+    "scenario.lua",           # the screens a scenario's mod adds to the game; a vote a scenario adds (shared local)
     "builds.lua",             # a plot build's state: build_turns_left, plot_under_construction, unit_build, dig_sites
     "events.lua",             # event recorder: H.record, cursors, capture attribution, rosters, hp snapshots,
                               #   H.install_hooks (called from install.lua)
@@ -78,7 +79,6 @@ MANIFEST: tuple[str, ...] = (
     "movement.lua",           # move_unit / move_refusal, standing moves, unit missions, automate and build checks
     "turn.lua",               # popups, blockers, todo, turn_state, expiring deals, notification log, net players
     "victory.lua",            # culture overview, spaceship status
-    "scenario.lua",           # the screens a scenario's mod adds to the game
     "reference.lua",          # the rule book: static database reads
     "briefing.lua",           # briefing board
     "military.lua",           # status.military: the Soldiers row, armies in sight near my cities, cities under threat

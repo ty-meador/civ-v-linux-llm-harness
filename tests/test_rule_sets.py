@@ -321,6 +321,65 @@ class UnitedNationsVoteTests(unittest.TestCase):
         """)
 
 
+VOTES_WORLD = """
+GameDefines = { MAX_MAJOR_CIVS = 3 }
+GameInfo.Victories = { VICTORY_DIPLOMATIC = { ID = 3 }, VICTORY_TIME = { ID = 5 }, VICTORY_DOMINATION = { ID = 4 },
+                       VICTORY_SPACE_RACE = { ID = 2 }, VICTORY_CULTURAL = { ID = 1 } }
+PreGame = { IsVictory = function(id) return id == 3 end }
+SAVED = {}                                 -- what a scenario keeps in its saved data
+Modding = { OpenSaveData = function() return { GetValue = function(key) return SAVED[key] end } end }
+local function civ(i, name)
+  return { IsAlive = function() return true end, IsEverAlive = function() return true end,
+           IsMinorCiv = function() return false end, GetTeam = function() return i end,
+           GetCivilizationShortDescription = function() return name end }
+end
+Players = { [0] = civ(0, 'Austria'), [1] = civ(1, 'France'), [2] = civ(2, 'Spain') }
+Teams = {}
+for i = 0, 2 do
+  Teams[i] = { IsHasMet = function(_, other) return other ~= 2 end,
+               GetTotalProjectedVotes = function() return 2 + i end, GetTotalSecuredVotes = function() return 10 + i end }
+end
+function progress() return H.victory_progress(0) end
+"""
+
+
+class UnitedNationsVotesOfEveryCivilizationTests(unittest.TestCase):
+    """Before the World Congress the Victory Progress screen counts votes for each civilization (GitLab #218)."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+
+    def test_gods_and_kings_counts_the_votes_projected_for_the_next_vote(self):
+        self.run_lua(GODS_AND_KINGS + VOTES_WORLD + """
+        local p = progress()
+        assert(p.civs[1].votes == 2 and p.civs[2].votes == 3, H.json(p.civs))
+        assert(p.civs[3].civ == 'an unmet civilization' and p.civs[3].votes == 4, 'the list has an unmet one too: ' .. H.json(p.civs[3]))
+        assert(p.civs[1].delegates == nil and p.needs.delegates == nil, 'no World Congress: ' .. H.json(p))
+        """)
+
+    def test_what_the_vote_takes_is_left_to_the_screens_own_words(self):
+        self.run_lua(GODS_AND_KINGS + VOTES_WORLD + """
+        Game.GetVotesNeededForDiploVictory = function() return 13 end
+        local needs = progress().needs
+        assert(needs.votes == nil, 'a scenario hides the number: ' .. H.json(needs))
+        assert(needs.diplomatic:find('screen.diplomatic', 1, true), H.json(needs))
+        """)
+
+    def test_the_team_a_scenario_gives_one_more_vote_has_it_in_its_count(self):
+        self.run_lua(GODS_AND_KINGS + VOTES_WORLD + """
+        SAVED.VaticanExtraVoteTeam = 1
+        local p = progress()
+        assert(p.civs[1].votes == 2 and p.civs[2].votes == 4, 'France is allied with Vatican City: ' .. H.json(p.civs))
+        """)
+
+    def test_the_base_game_counts_the_votes_a_team_has_secured(self):
+        self.run_lua(BASE_GAME + VOTES_WORLD + """
+        local p = progress()
+        assert(p.civs[1].votes == 10 and p.civs[2].votes == 11, H.json(p.civs))
+        """)
+
+
 class ScenarioScreensLuaTests(unittest.TestCase):
     """The runtime says which Lua states a scenario's own screens live in (scenario.lua); the client reads them."""
     run_lua = support.LuaRuntimeTests.run_lua

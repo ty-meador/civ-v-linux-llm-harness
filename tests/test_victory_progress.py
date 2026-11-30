@@ -19,7 +19,7 @@ InfluenceLevelTypes = { NO_INFLUENCE_LEVEL = -1 }
 Locale = { Lookup = function(k) return k end }
 OFF = {}                                   -- victory types this game's options do not allow
 GameInfo = { Victories = { VICTORY_CULTURAL = { ID = 1 }, VICTORY_SPACE_RACE = { ID = 2 },
-                           VICTORY_DIPLOMATIC = { ID = 3 }, VICTORY_DOMINATION = { ID = 4 } },
+                           VICTORY_DIPLOMATIC = { ID = 3 }, VICTORY_DOMINATION = { ID = 4 }, VICTORY_TIME = { ID = 5 } },
              Project_VictoryThresholds = function()
                local rows = { { ProjectType = 'PROJECT_APOLLO_PROGRAM', Threshold = 1 },
                               { ProjectType = 'PROJECT_SS_BOOSTER', Threshold = 3 },
@@ -32,13 +32,13 @@ GameInfo = { Victories = { VICTORY_CULTURAL = { ID = 1 }, VICTORY_SPACE_RACE = {
 GameInfoTypes = { PROJECT_APOLLO_PROGRAM = 10, PROJECT_SS_BOOSTER = 11, PROJECT_SS_COCKPIT = 12,
                   PROJECT_SS_STASIS_CHAMBER = 13, PROJECT_SS_ENGINE = 14 }
 PreGame = { IsVictory = function(id) return not OFF[id] end }
-CIVS = {}                -- per civilization: capitals (original capitals in its hands), lost, dead, projects, votes
+CIVS = {}                -- per civilization: capitals (original capitals in its hands), lost, dead, projects, votes, score
 local function civ(i, name)
-  CIVS[i] = { influential_on = 0, capitals = 1, projects = {}, votes = 0 }
+  CIVS[i] = { influential_on = 0, capitals = 1, projects = {}, votes = 0, score = 100 + i }
   local c = CIVS[i]
   return { IsAlive = function() return not c.dead end, IsEverAlive = function() return true end,
            IsMinorCiv = function() return false end, GetTeam = function() return i end,
-           IsHasLostCapital = function() return c.lost or false end,
+           IsHasLostCapital = function() return c.lost or false end, GetScore = function() return c.score end,
            Cities = function()
              local n = 0
              return function()
@@ -67,6 +67,8 @@ LEAGUES, UN, NEEDED = 0, false, 20
 Game.IsUnitedNationsActive = function() return UN end
 Game.GetNumActiveLeagues = function() return LEAGUES end
 Game.GetVotesNeededForDiploVictory = function() return NEEDED end
+Game.GetMaxTurns = function() return 330 end
+Game.GetElapsedGameTurns = function() return 130 end
 Game.GetActiveLeague = function()
   return { IsMember = function() return true end,
            CalculateStartingVotesForMember = function(_, i) return CIVS[i].votes end,
@@ -143,6 +145,34 @@ class VictoryProgressLuaTests(unittest.TestCase):
         UN = true
         p = progress()
         assert(p.needs.turns_until_world_leader_vote == 7 and p.needs.diplomatic == '20 delegates in a World Leader vote', H.json(p.needs))
+        """)
+
+    def test_the_score_list_is_every_civilizations_and_the_turns_that_are_left(self):
+        self.run_lua("""
+        CIVS[2].dead = true
+        local p = progress()
+        assert(p.civs[1].score == 100 and p.civs[2].score == 101, H.json(p.civs))
+        assert(p.civs[3].score == 103, 'the Celts: ' .. H.json(p.civs[3]))
+        assert(p.civs[4].score == nil, 'a destroyed civilization is a row with nothing in it: ' .. H.json(p.civs[4]))
+        assert(p.needs.turns_remaining == 200 and p.needs.time:find('highest score', 1, true), H.json(p.needs))
+        CIVS[2].dead = nil
+        assert(row(4).score == 102, 'the score list names no unmet civilization and still has its score: ' .. H.json(row(4)))
+        Game.GetElapsedGameTurns = function() return 400 end
+        assert(progress().needs.turns_remaining == 0, 'the screen shows no turns below none')
+        """)
+
+    def test_a_game_without_the_time_victory_has_no_score_list(self):
+        self.run_lua("""
+        OFF[5] = true
+        local p = progress()
+        assert(p.civs[1].score == nil and p.needs.time == nil and p.needs.turns_remaining == nil, H.json(p))
+        """)
+
+    def test_a_game_no_victory_type_wins_says_nothing_of_what_one_takes(self):
+        self.run_lua("""
+        for id = 1, 5 do OFF[id] = true end
+        local p = progress()
+        assert(p.needs == nil and #p.civs == 4, 'a scenario that names its winner itself: ' .. H.json(p))
         """)
 
     def test_a_victory_the_game_does_not_allow_has_no_column(self):

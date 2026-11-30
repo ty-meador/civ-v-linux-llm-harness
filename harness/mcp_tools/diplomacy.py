@@ -340,6 +340,22 @@ def denounce(player_id: int) -> str:
 
 @retired
 @guarded
+def victory_progress_screen() -> str:
+    """The Victory Progress screen, at any turn. `civs`: one row for each civilization, this seat first and the
+    unmet ones last without a name, with what the screen shows of it toward each victory this game can be won by
+    (own_capital / original_capitals_held, apollo / spaceship_parts, influential_on / influential_needed,
+    delegates, or before Brave New World `votes`: what the screen counts for it in a United Nations vote; `score`
+    where the Time victory is on). `needs`: what each victory takes, with turns_remaining. `screen`, on my turn:
+    the screen's front page in its own words -- `score` is my score line by line under the game's own captions
+    ([{line, points}]; a scenario renames the lines it keeps its points in and adds or drops some), then what the
+    box of each victory says (`domination`, `science`, `diplomatic` with `votes` {have, of, needed}, `culture`).
+    A box or a number the screen hides is left out, as it is there. The briefing that opens an instance carries
+    the same reply."""
+    return J(core.game().victory_progress())
+
+
+@retired
+@guarded
 def scenario_status() -> str:
     """What one of the game's scenarios keeps on the screen of its own, word for word. `status`: the scenario's
     line at the top of the screen (the turns that are left and what its victory still asks, e.g. "Destroy 3 more

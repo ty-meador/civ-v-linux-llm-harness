@@ -217,9 +217,13 @@ class Game(FrontEndMixin, TurnMixin, PopupsMixin, EventsMixin, ReadsMixin, Citie
         return var
 
     def load_lua(self, state: int | str, src: str, name: str = "chunk") -> None:
+        self.run_lua(state, src, name)
+
+    def run_lua(self, state: int | str, src: str, name: str = "chunk") -> list[str]:
+        """Run `src` in `state` whatever its length and return the lines it prints. A Lua error raises."""
         var = self.ship_string(state, src)
-        self.c.exec(state, f"local f, err = loadstring({var}, {lua_str(name)}); {var} = nil; "
-                           f"if not f then error(err, 0) end; f()", timeout=30)
+        return self.c.exec(state, f"local f, err = loadstring({var}, {lua_str(name)}); {var} = nil; "
+                                  f"if not f then error(err, 0) end; f()", timeout=30)
 
     def ensure_runtime(self, force: bool = False) -> None:
         if self._runtime_ok and not force:

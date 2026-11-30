@@ -112,6 +112,14 @@ end
 
 -- Whether a player may not annex a city. Only Venice may not, and Venice came with Brave New World: before it a
 -- player has no call that says so.
+-- The votes the Victory Progress screen counts for a team in a United Nations vote. The base game's screen shows
+-- the votes a team has secured, Gods & Kings' the votes projected for the next vote (each screen's
+-- PopulateDiploScreen). Brave New World has delegates in a World Congress instead.
+local function united_nations_votes(team)
+  if rule_set() == BASE_GAME then return team:GetTotalSecuredVotes() end
+  return team:GetTotalProjectedVotes()
+end
+
 local function may_not_annex(player)
   return rule_set() == BRAVE_NEW_WORLD and player:MayNotAnnex()
 end
@@ -189,4 +197,5 @@ H._ns.may_not_annex = may_not_annex
 H._ns.may_vote_for_oneself = may_vote_for_oneself
 H._ns.next_deal_item = next_deal_item
 H._ns.no_system = no_system
+H._ns.united_nations_votes = united_nations_votes
 H._ns.yields = yields

@@ -116,10 +116,37 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     previews on the base game's scale of ten hit points (two Musketmen were told they would die, and did), the
     city fell, and its capture was asked by the base game's own numbers (no culture, nobody to liberate, annex
     or puppet) and answered: Busan is a puppet with 13 of 25 hit points.
-  - **Not done:** the Victory Progress screen four scenarios replace with their own (Into the Renaissance, Fall
-    of Rome, Empires of the Smoky Skies, the New World Deluxe); the Culture victory of the older rule sets (social
-    policies, the Utopia Project) in `victory_progress`. Many places still rely on a call's absence being caught
-    where they stand: the sweep found none that fails, and they are not all rewritten to ask `has`.
+  - **The Victory Progress screen, read where it lives** (the user, 2026-11-29: "Yes they are worth reading - get
+    them into the harness"; runtime v359). Four scenarios replace the screen with their own (Into the
+    Renaissance, Fall of Rome, Empires of the Smoky Skies, the New World Deluxe), and every scenario renames the
+    score lines it keeps its points in: "Future Tech" is "Special Scenario" in Into the Renaissance, "Treasures"
+    in the New World Deluxe and "Combat Kills" in Samurai Invasion of Korea, where "Technologies" is "Seoul and
+    Beijing". `state(what="screen", view="victory")` is the screen at any turn (a new view; the sixth handler
+    added behind the nine tools, 151 old names): the table the opening briefing already had, and `screen`, the
+    front page in the screen's own words. The screen fills itself in by its own functions in its own Lua state
+    and its labels are read as they stand: `score` is this seat's score line by line under the game's captions,
+    then what each victory's box says, `votes` {have, of, needed}. A box or a number the screen hides is left
+    out. The briefing that opens an instance carries the same `screen`. The table gained `score` for every
+    civilization and `needs.time` / `needs.turns_remaining` where the Time victory is on, and before Brave New
+    World `votes`: what the screen counts for each civilization in a United Nations vote (the votes projected in
+    Gods & Kings, the votes secured in the base game), with the one vote more that Into the Renaissance gives
+    the team allied with Vatican City. **Corrected:** in such a game `needs` said "N votes in a United Nations
+    vote; there is none before the United Nations is built". Into the Renaissance's own screen hides that number
+    and says "Winning election does not end scenario." (the election is worth 250 points), and its building is
+    St. Peter's Basilica; what the vote takes is now only what the screen says. Seen live: Into the Renaissance
+    (the lines above, 1 of 39 votes), the New World Deluxe on a European and an American side ("Discovering
+    China", "Faith Earned", "Gold Earned" and an unused "Scenario VP 4", as the screen shows them), Samurai
+    Invasion of Korea, Empires of the Smoky Skies (the score, which that screen shows without the Time victory),
+    Fall of Rome (its screen shows one line, the capitals: no victory type is on and it hides the score), and
+    stock Brave New World games, where the first reads failed twice: that screen has no Diplomatic details page
+    to fill in, and it prints a line of its own while it fills in.
+  - **Not done:** the Culture victory of the older rule sets (social policies, the Utopia Project) in
+    `victory_progress`: no scenario of the game has that victory on. The details pages behind the screen's front
+    page are not read off the screen (their rows have no name to look them up by); the table has what they
+    list. The score on the overview (`score_breakdown`) still names its lines `techs` and `future_tech` in a
+    scenario that renames them. No model has played a side of the older rule sets. Many places still rely on a
+    call's absence being caught where they stand: the sweep found none that fails, and they are not all
+    rewritten to ask `has`.
 - **The report: a benchmark ranked in two groups has two tables** (GitLab #202; the user, 2026-11-28: "Two
   lists"). Venice's runs that won and its runs that did not are ranked apart, and `benchmark_report.py` now
   prints them apart: a table of each, a player's line being of its runs of that group. Which benchmarks these

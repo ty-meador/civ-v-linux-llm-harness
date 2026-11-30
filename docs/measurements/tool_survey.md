@@ -1,6 +1,6 @@
 # The tool surface, measured (stage 0, GitLab #44)
 
-Written by `scripts/tool_survey.py --write` at e74dc1c on 2026-11-29: 150 tools, 37 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
+Written by `scripts/tool_survey.py --write` at 381f13f on 2026-11-29: 151 tools, 38 zero-argument reads. The mapping check passed (every catalog name maps to exactly one row of `harness/surface/retirement.py`, none is left over, every row speaks `harness/surface/vocabulary.py`). Re-run after any tool, docstring or map change.
 
 ## The catalog by module
 
@@ -15,10 +15,10 @@ A zero-argument read is a tool whose `(tool, action)` key is a read (`harness/su
 | units | 24 | 7 |
 | cities | 22 | 3 |
 | policies | 21 | 7 |
-| diplomacy | 41 | 13 |
+| diplomacy | 42 | 14 |
 | trade | 13 | 3 |
 | front_end | 3 | 0 |
-| total | 150 | 37 |
+| total | 151 | 38 |
 
 ## Where the tools come from
 
@@ -27,7 +27,7 @@ The eight shapes of #44, each old name counted under the first shape it fits (`h
 | Shape | Count | Names |
 |---|---|---|
 | a popup's read + its answer, one pair per popup kind | 20 | `maya_options`, `choose_maya_bonus`, `archaeology_options`, `choose_archaeology`, `generic_popup`, `answer_popup`, `goody_hut_options`, `choose_goody_hut`, `free_great_person_options`, `choose_free_great_person`, `faith_great_person_options`, `choose_faith_great_person`, `steal_tech_options`, `steal_tech`, `city_capture_options`, `choose_city_capture`, `scenario_question_options`, `answer_scenario_question`, `diplo_vote_options`, `cast_diplo_vote` |
-| one zero-argument read per overview screen | 14 | `great_person_progress`, `culture_works`, `religion_overview`, `tech_tree`, `current_deals`, `domination_progress`, `wonder_overview`, `scenario_status`, `spaceship_status`, `culture_overview`, `espionage_intrigue`, `trade_routes`, `spies`, `league_status` |
+| one zero-argument read per overview screen | 15 | `great_person_progress`, `culture_works`, `religion_overview`, `tech_tree`, `current_deals`, `domination_progress`, `wonder_overview`, `victory_progress_screen`, `scenario_status`, `spaceship_status`, `culture_overview`, `espionage_intrigue`, `trade_routes`, `spies`, `league_status` |
 | reads of the same map at different grains | 6 | `map_window`, `explore_frontier`, `tactical_view`, `known_world`, `map_index`, `revealed_map` |
 | reads of "what can this unit do" | 4 | `unit_home_options`, `unit_mission_targets`, `available_unit_actions`, `todo_actions` |
 | city-state screen, one tool per button and per tooltip | 9 | `city_state_gifts`, `city_state_actions`, `city_state_action`, `gift_tile_improvement_options`, `gift_tile_improvement`, `minor_gold_gift`, `city_state_bonuses`, `gift_unit_options`, `gift_unit` |
@@ -42,14 +42,14 @@ The `tools/list` reply as a client receives it (name, description, inputSchema; 
 
 | Listing | Tools | Bytes | Approx. tokens |
 |---|---|---|---|
-| full | 9 | 23541 | 5885 |
+| full | 9 | 23534 | 5883 |
 
 ## What each of the nine tools replaces
 
 | Tool | Replaces |
 |---|---|
 | turn | 8 |
-| state | 47 |
+| state | 48 |
 | order | 48 |
 | question | 12 |
 | answer | 15 |
@@ -185,6 +185,7 @@ The `renamed` string is what a reply to the old name will carry once the map is 
 | `declare_war` | diplomacy | order:civ / declare_war | `order(to="civ", action="declare_war")` |  |
 | `make_peace` | diplomacy | order:civ / peace | `order(to="civ", action="peace")` |  |
 | `denounce` | diplomacy | order:civ / denounce | `order(to="civ", action="denounce")` |  |
+| `victory_progress_screen` | diplomacy | state:screen / victory | `state(what="screen", view="victory")` |  |
 | `scenario_status` | diplomacy | state:screen / scenario | `state(what="screen", view="scenario")` |  |
 | `scenario_question_options` | diplomacy | question /  | `question()` |  |
 | `answer_scenario_question` | diplomacy | answer / <choice> | `answer(choice=<choice>)` |  |

@@ -71,8 +71,8 @@ class EveryRowDispatchesTests(unittest.TestCase):
                 self.assertIn(old, {"players", "known_world", "set_avoid_growth", "set_auto_specialists",
                                     "swap_great_works", "set_swappable_great_work", "unlock_policy_branch"}, (old, target))
         self.assertEqual(skipped, {n for n, r in R.RETIRED.items() if r.tool in ("answer", "question")})
-        # 150 old names: 12 questions and 15 answers dispatch on the gate, 7 share a row whose default is another name
-        self.assertGreaterEqual(len(reached), 150 - 12 - 15 - 7)
+        # 151 old names: 12 questions and 15 answers dispatch on the gate, 7 share a row whose default is another name
+        self.assertGreaterEqual(len(reached), 151 - 12 - 15 - 7)
         # the shared rows are reached when the arguments say which
         self.assertEqual(D.resolve("order", {"to": "city", "action": "governor"}, {"id": 1, "avoid": True}).tool, "set_avoid_growth")
         self.assertEqual(D.resolve("order", {"to": "city", "action": "governor"}, {"id": 1, "automatic": True}).tool, "set_auto_specialists")
@@ -348,7 +348,7 @@ class ThroughTheServerTests(unittest.TestCase):
 
     def test_the_nine_are_registered_beside_the_old_catalog(self):
         self.assertEqual([t.name for t in survey.new_tools()], ["reference", *[t for t in V.TOOLS if t != "reference"]])
-        self.assertEqual(len(survey.tools()), 150)   # the 145 of #44 and the five of the older rule sets' games (#218)
+        self.assertEqual(len(survey.tools()), 151)   # the 145 of #44 and the six of the older rule sets' games (#218)
 
     def test_a_merged_family_answers_byte_for_byte(self):
         old, new, old2, new2, old3, new3 = self.run_tools([

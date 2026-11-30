@@ -235,6 +235,7 @@ RETIRED: dict[str, Row] = {
     "denounce": order("civ", "denounce", player_id="id"),
     "spaceship_status": state("screen", "spaceship"),
     "scenario_status": state("screen", "scenario"),
+    "victory_progress_screen": state("screen", "victory"),
     "scenario_question_options": question(),
     "answer_scenario_question": answer(FromArg("choice")),
     "diplo_vote_options": question(),

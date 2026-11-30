@@ -24,3 +24,13 @@ function H.scenario_screens()
   end
   return states
 end
+
+-- Into the Renaissance elects a Holy Roman Emperor with the United Nations vote of its rule set, and the team allied
+-- with Vatican City casts one vote more. The scenario keeps that team in its saved data, and its Victory Progress
+-- screen adds the vote to that team's count (medievalscenario/victoryprogress.lua, GetProjectedVotesForTeam). No
+-- other game writes the value.
+local function votes_a_scenario_adds(team_id)
+  return Modding.OpenSaveData().GetValue("VaticanExtraVoteTeam") == team_id and 1 or 0
+end
+
+H._ns.votes_a_scenario_adds = votes_a_scenario_adds

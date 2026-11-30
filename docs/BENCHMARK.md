@@ -485,9 +485,16 @@ five Titles). Each screen is read in its own Lua state, its labels as they stand
 with no name another screen could look them up by. The harness computes nothing of a scenario's rules. The
 Oracle's question (a Great Person within two tiles of it: consult?) is a dialog of the scenario's own that the
 game waits on for nothing; it shows as `scenario_question` on the turn status, `question()` reads it and
-`answer(choice="yes" / "no")` presses the dialog's own button. Not read: the Victory Progress screen that Into
-the Renaissance, Fall of Rome, Empires of the Smoky Skies and the New World Deluxe replace with their own (a
-scenario's points are the game's score, which the civilizations' rows carry).
+`answer(choice="yes" / "no")` presses the dialog's own button.
+
+**The Victory Progress screen.** Into the Renaissance, Fall of Rome, Empires of the Smoky Skies and the New World
+Deluxe replace the screen with their own, and a scenario keeps its points in score lines it renames ("Special
+Scenario", "Treasures", "Faith Earned", "Seoul and Beijing"). `state(what="screen", view="victory")` reads the
+screen at any turn: the screen fills itself in by its own functions and the labels of its front page are read as
+they stand, the score line by line under the game's captions and what each victory's box says; what the screen
+hides is left out (Fall of Rome's shows the capitals and nothing else). Beside it stands the table of every
+civilization: its score where the Time victory is on, and before Brave New World the votes the screen counts for
+it. The briefing that opens an instance carries both.
 
 **The United Nations vote.** Into the Renaissance keeps the Diplomatic victory on and moves the United Nations to
 Philosophy, and before Brave New World that victory is a vote for one civilization which holds the turn's end

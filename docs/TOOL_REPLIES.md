@@ -150,9 +150,12 @@ briefing listed is marked `seen` and, unless it moved (`moved_from`), carries on
 `d` (plots to my nearest unit or city); detail="full" gives every field of every row. Plus revealed
 barbarian `camps` within 4 plots of a city. `civ_rules`: my leader's trait text (Venice cannot found
 cities; ...), included when there is no comparable baseline or since="turn". With it, `victories_allowed` and
-`victory_progress` {civs, needs, note}: every civilization's row toward each allowed victory (`own_capital`,
-`original_capitals_held`, `apollo`, `spaceship_parts`, `influential_on`, `influential_needed`, `delegates`;
-`destroyed`), me first (`you`), an unmet one as `an unmet civilization` with no `player` (PLAYBOOK, "The briefing").
+`victory_progress` {civs, needs, screen, note}: every civilization's row toward each allowed victory (`own_capital`,
+`original_capitals_held`, `apollo`, `spaceship_parts`, `influential_on`, `influential_needed`, `delegates` or
+before Brave New World `votes`, `score`; `destroyed`), me first (`you`), an unmet one as `an unmet civilization`
+with no `player` (PLAYBOOK, "The briefing"). `screen` {score: [{line, points}], domination, science, diplomatic,
+culture, votes: {have, of, needed}}: the Victory Progress screen's front page in its own words, a box or a number
+it hides left out. `state(what="screen", view="victory")`: {civs, needs, screen}, the same on any turn.
 `rule_set` {rules, without, note}, with `civ_rules` and only in a game on a rule set older than Brave New World: the
 systems this game does not have. `scenario` {status, note}, every briefing of a scenario: the scenario's own
 status line on the screen, word for word (`turn(action="status")` has the same lines as `scenario`).

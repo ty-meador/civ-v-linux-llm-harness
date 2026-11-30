@@ -14,15 +14,15 @@ from harness.surface import audit, retirement, survey, vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = {"reference": (2, 0), "turn": (11, 4), "batch": (2, 0), "notebook": (11, 0), "units": (24, 7),
-            "cities": (22, 3), "policies": (21, 7), "diplomacy": (41, 13), "trade": (13, 3), "front_end": (3, 0),
-            "total": (150, 37)}   # 35 zero-argument reads at #44; league_status took `detail` for #117; then the five
+            "cities": (22, 3), "policies": (21, 7), "diplomacy": (42, 14), "trade": (13, 3), "front_end": (3, 0),
+            "total": (151, 38)}   # 35 zero-argument reads at #44; league_status took `detail` for #117; then the six
 #                                   added since the baseline, for the games of the older rule sets (#218): a
 #                                   scenario's own screens and question (scenario_status, scenario_question_options,
-#                                   answer_scenario_question) and the United Nations vote (diplo_vote_options,
-#                                   cast_diplo_vote)
+#                                   answer_scenario_question), the United Nations vote (diplo_vote_options,
+#                                   cast_diplo_vote) and the Victory Progress screen (victory_progress_screen)
 TOOLS = BASELINE["total"][0]
-SHAPE_COUNTS = (20, 14, 6, 4, 9, 6, 14, 10)   # since #218 the first shape has a scenario's question, the United Nations vote and their answers, the second a scenario's screens
-REPLACES = {"turn": 8, "state": 47, "order": 48, "question": 12, "answer": 15, "notebook": 11, "batch": 2,
+SHAPE_COUNTS = (20, 15, 6, 4, 9, 6, 14, 10)   # since #218 the first shape has a scenario's question, the United Nations vote and their answers, the second a scenario's screens and the Victory Progress screen
+REPLACES = {"turn": 8, "state": 48, "order": 48, "question": 12, "answer": 15, "notebook": 11, "batch": 2,
             "session": 5, "reference": 2}   # #59 counts known_world under state; #50's table sends it to turn
 
 
@@ -50,7 +50,7 @@ class RetirementMapTests(unittest.TestCase):
     def test_the_vocabulary_is_the_nine_tools_of_59(self):
         self.assertEqual(vocabulary.TOOLS, ("turn", "state", "order", "question", "answer", "notebook", "batch",
                                             "session", "reference"))
-        self.assertEqual(len(vocabulary.VIEWS["screen"]), 12)   # the eleven of #59 and `scenario` (#218)
+        self.assertEqual(len(vocabulary.VIEWS["screen"]), 13)   # the eleven of #59, `scenario` and `victory` (#218)
         self.assertEqual(len(vocabulary.ACTIONS["city"]), 11)
 
 

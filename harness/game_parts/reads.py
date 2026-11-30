@@ -66,6 +66,53 @@ SCENARIO_QUESTIONS = {
         "answers": {"yes": "OnConsultOracle(); OnClose()", "no": "OnRefuseOracle()"},
     },
 }
+# The Victory Progress screen, read where it lives (GitLab #218). Four scenarios replace the game's with their own
+# (Into the Renaissance, Fall of Rome, Empires of the Smoky Skies, Conquest of the New World Deluxe) and every
+# scenario renames what it keeps its points in ("Future Tech" is "Special Scenario" in one and "Treasures" in
+# another), so what the screen says in words is not composed from the game's calls: the screen fills itself in
+# (its own SetupScreen and PopulateDiploScreen, as when a player opens it and its Diplomatic details) and the labels
+# of its front page are printed as they stand. A label or a box the screen hides is not read: a game without the
+# Time victory hides the score, Fall of Rome has two score lines, Into the Renaissance hides what its vote takes.
+# Each victory's box is named differently by the older screens and the newer ones, and Brave New World's screen has
+# no Diplomatic details page: the World Congress's screen took its place.
+VICTORY_SCREEN_STATE = "VictoryProgress"
+_VICTORY_SCREEN = _ONE_LINE + """
+local function shown(...)
+  for _, id in ipairs({...}) do if Controls[id] and Controls[id]:IsHidden() then return false end end
+  return true
+end
+local function say(kind, id, caption)
+  local label = Controls[id]
+  if not label or label:IsHidden() then return end
+  local text = one_line(label:GetText())
+  if text ~= "" then print(kind .. "\t" .. (caption and Locale.ConvertTextKey("TXT_KEY_VP_" .. caption) or "") .. "\t" .. text) end
+end
+SetupScreen()
+if shown("TimeStack") then
+  for _, line in ipairs({ {"Cities", "CITIES"}, {"Population", "POPULATION"}, {"Land", "LAND"}, {"Wonders", "WONDERS"},
+      {"Tech", "TECH"}, {"FutureTech", "FUTURE_TECH"}, {"Policies", "POLICIES"}, {"GreatWorks", "GREAT_WORKS"},
+      {"Religion", "RELIGION"}, {"Scenario1", "SCENARIO1"}, {"Scenario2", "SCENARIO2"}, {"Scenario3", "SCENARIO3"},
+      {"Scenario4", "SCENARIO4"}, {"Score", "SCORE"} }) do
+    say("score", line[1], line[2])
+  end
+end
+if shown("DominationVictoryProgress") then say("domination", "DominationLabel") end
+if shown("TechBox", "ScienceVictoryProgress") then say("science", "SpaceInfo") end
+if shown("DiploBox", "DiploVictoryProgress") then
+  say("diplomatic", "UNInfo")
+  say("votes_have", "VotesHave")
+  say("votes_of", "VotesTotal")
+  say("votes_needed", "VotesNeeded")
+  say("diplomatic", "TurnsUntilSession")
+  if PopulateDiploScreen then
+    PopulateDiploScreen()
+    say("diplomatic", "TotalDiploVotes")
+    say("diplomatic", "NeededVotes")
+  end
+end
+if shown("CultureBox", "CultureVictoryProgress") then say("culture", "CultureLabel") end"""
+_VICTORY_SCREEN_VOTES = {"votes_have": "have", "votes_of": "of", "votes_needed": "needed"}
+_VICTORY_SCREEN_BOXES = ("domination", "science", "diplomatic", "culture")
 _SCREEN_PUT_UP = "UIManager:QueuePopup(ContextPtr, PopupPriority.eUtmost)"
 _SCREEN_TAKEN_DOWN = "OnClose()"
 _SCREEN_FILLS_IN = 0.6   # seconds: a screen that fills in from its update loop does so on its first frame shown
@@ -483,6 +530,36 @@ class ReadsMixin:
                 fields = [plain_text(field) for field in rest.split("\t")]
                 out["rows"].append({column: field for column, field in zip(screen["columns"], fields) if field})
         return out if out["rows"] or out.get("help") else None
+
+    def victory_progress(self, pid: int | None = None) -> dict:
+        """The Victory Progress screen: where every civilization stands toward each victory this game can be won by
+        (the runtime's table) and, on this seat's turn, `screen`: what the screen says in its own words."""
+        out = self.q(self.h('victory_progress', pid=pid))
+        if isinstance(out, dict):
+            screen = self.victory_screen(pid)
+            if screen:
+                out["screen"] = screen
+        return out
+
+    def victory_screen(self, pid: int | None = None) -> dict | None:
+        """The front page of the Victory Progress screen as it stands, word for word (_VICTORY_SCREEN): this seat's
+        score line by line under the game's own captions, and what each victory's box says. None off this seat's
+        turn: the screen is written for the player whose turn it is."""
+        facts = self.q(self.h('game_facts'))
+        if facts.get("active_player") != self._pid(pid):
+            return None
+        out: dict = {}
+        for line in self.run_lua(VICTORY_SCREEN_STATE, _VICTORY_SCREEN, "victory_screen"):
+            kind, _, rest = line.partition("\t")
+            caption, _, text = (plain_text(field) for field in rest.partition("\t"))
+            if kind == "score":
+                out.setdefault("score", []).append({"line": caption, "points": int(text)})
+            elif kind in _VICTORY_SCREEN_VOTES:
+                out.setdefault("votes", {})[_VICTORY_SCREEN_VOTES[kind]] = int(text)
+            elif kind in _VICTORY_SCREEN_BOXES:
+                out.setdefault(kind, []).append(text)
+            # anything else is a line the screen's own code prints while it fills itself in
+        return out or None
 
     def spaceship_status(self, pid: int | None = None) -> dict:
         """Space race: Apollo done, each part's needed / in-ship / built-not-delivered count and prerequisite tech,

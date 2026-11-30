@@ -136,7 +136,7 @@ def state(what: Annotated[str, _f("the object: " + ", ".join(V.VIEWS))],
 
 state.__doc__ = (
     "Read the game as my seat sees it: the empire, units, cities, civs and city-states, the map, the league, spies, the "
-    "screens, and the choices open to me (research, policies, beliefs, trade routes). Read-only, no side effect, usable "
+    "screens, and the choices open to me (research, policies, beliefs, trade routes). Read-only, usable "
     "while it is not my turn. Use it before an order (its rows ARE the orders) and after one to verify; use reference for "
     "what things do, question for what a popup asks, turn for the turn's own state.\n"
     "How to call: `what` names the object, `view` the part of it (left out: the default view), `id` the one object. "

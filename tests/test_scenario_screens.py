@@ -8,6 +8,7 @@ reads each in the screen's own Lua state and hands back the labels as they stand
 import unittest
 import unittest.mock
 
+import test_mcp_safety as support
 from harness.game import Game
 from harness.game_parts import reads
 
@@ -25,7 +26,8 @@ class FakeTuner:
 
     def exec(self, state, lua, timeout=None, check=True):
         self.sent.append((state, lua))
-        reads_a_screen = lua == reads._STATUS_LINE or lua in (screen["rows"] for screen in reads.SCENARIO_SCREENS.values())
+        reads_a_screen = (lua == reads._STATUS_LINE or lua in (screen["rows"] for screen in reads.SCENARIO_SCREENS.values())
+                          or "loadstring" in lua)   # a long read is shipped in pieces and compiled where it runs
         return self.printed.get(state, []) if reads_a_screen else []
 
 
@@ -192,5 +194,115 @@ class ScenarioQuestionTests(unittest.TestCase):
                          "a question that holds up the turn's end is asked first")
 
 
+
+class VictoryScreenTests(unittest.TestCase):
+    """The Victory Progress screen is read where it lives too: four scenarios replace it (GitLab #218)."""
+
+    RENAISSANCE = ["score\tCities\t5", "score\tTechnologies\t84", "score\tSpecial Scenario\t250", "score\tSCORE\t339",
+                   "domination\t\t13 Players are still in control of their [ICON_CAPITAL] Capitals.",
+                   "diplomatic\t\tWinning election does not end scenario.", "votes_have\t\t3", "votes_of\t\t39",
+                   "diplomatic\t\tTotal Available Diplomatic Votes: 39", "diplomatic\t\tVatican City receives 1 extra vote"]
+
+    def victory_game(self, printed: list[str], active: int = 0) -> Game:
+        g = game({4: "InGame", 172: "VictoryProgress"}, {reads.VICTORY_SCREEN_STATE: printed}, active=active)
+        table = {"civs": [{"civ": "Austria", "you": True, "score": 339, "votes": 3}], "needs": {"turns_remaining": 120}}
+        answers = {"victory_progress": table, "game_facts": {"active_player": active}}
+        g.q = lambda call: answers[call]
+        return g
+
+    def test_the_score_is_read_line_by_line_under_the_games_own_captions(self):
+        screen = self.victory_game(self.RENAISSANCE).victory_progress()["screen"]
+        self.assertEqual(screen["score"], [{"line": "Cities", "points": 5}, {"line": "Technologies", "points": 84},
+                                           {"line": "Special Scenario", "points": 250}, {"line": "SCORE", "points": 339}])
+
+    def test_each_victorys_box_is_its_own_words_and_a_hidden_number_is_not_there(self):
+        screen = self.victory_game(self.RENAISSANCE).victory_progress()["screen"]
+        self.assertEqual(screen["domination"], ["13 Players are still in control of their Capitals."])
+        self.assertEqual(screen["diplomatic"], ["Winning election does not end scenario.",
+                                                "Total Available Diplomatic Votes: 39", "Vatican City receives 1 extra vote"])
+        self.assertEqual(screen["votes"], {"have": 3, "of": 39}, "this scenario hides what its vote takes")
+        self.assertNotIn("science", screen)
+
+    def test_the_table_stands_beside_the_screen(self):
+        out = self.victory_game(self.RENAISSANCE).victory_progress()
+        self.assertEqual(out["civs"][0]["votes"], 3)
+        self.assertEqual(out["needs"], {"turns_remaining": 120})
+
+    def test_the_screen_is_run_in_its_own_state_by_its_own_functions(self):
+        g = self.victory_game(self.RENAISSANCE)
+        g.victory_progress()
+        self.assertEqual({state for state, _lua in g.c.sent}, {reads.VICTORY_SCREEN_STATE})
+        self.assertIn("SetupScreen()", reads._VICTORY_SCREEN)
+        self.assertIn("PopulateDiploScreen()", reads._VICTORY_SCREEN)
+
+    def test_off_this_seats_turn_the_screen_is_another_players_and_only_the_table_is_told(self):
+        g = self.victory_game(self.RENAISSANCE, active=3)
+        out = g.victory_progress()
+        self.assertNotIn("screen", out)
+        self.assertEqual(g.c.sent, [])
+
+    def test_what_the_screens_own_code_prints_while_it_fills_in_is_not_a_line_of_it(self):
+        screen = self.victory_game(["Populating domination", *self.RENAISSANCE]).victory_progress()["screen"]
+        self.assertEqual(sorted(screen), ["diplomatic", "domination", "score", "votes"])
+
+    def test_a_game_whose_screen_shows_nothing_has_no_screen_block(self):
+        self.assertNotIn("screen", self.victory_game([]).victory_progress())
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+
+SCREEN = """
+PRINTED = {}
+print = function(line) PRINTED[#PRINTED + 1] = line end
+Locale = { ConvertTextKey = function(key) return CAPTIONS[key] or key end }
+CAPTIONS = { TXT_KEY_VP_TECH = 'Seoul and Beijing', TXT_KEY_VP_FUTURE_TECH = 'Combat Kills', TXT_KEY_VP_SCORE = 'SCORE' }
+HIDDEN, TEXT = {}, {}
+local function label(id) return { IsHidden = function() return HIDDEN[id] or false end, GetText = function() return TEXT[id] end } end
+Controls = {}
+for _, id in ipairs({ 'TimeStack', 'Tech', 'FutureTech', 'Score', 'DominationLabel', 'DiploBox', 'UNInfo', 'VotesHave',
+                      'VotesTotal', 'VotesNeeded', 'TotalDiploVotes', 'NeededVotes', 'TechBox', 'SpaceInfo' }) do
+  Controls[id] = label(id)
+end
+function SetupScreen()
+  TEXT.Tech, TEXT.FutureTech, TEXT.Score = 40, 12, 52
+  TEXT.DominationLabel = '4 Players are still in control of their Capitals.'
+  TEXT.UNInfo, TEXT.VotesHave, TEXT.VotesTotal, TEXT.VotesNeeded = 'United Nations built by: Nobody', 2, 9, 5
+end
+"""
+
+
+class VictoryScreenLuaTests(unittest.TestCase):
+    """What the read runs on the screen, against a screen of labels (the old screens' names, as Fall of Rome has them)."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+        self.run_lua(SCREEN)
+
+    def read(self, before: str, check: str) -> None:
+        self.run_lua(before + "\n" + reads._VICTORY_SCREEN + "\nlocal all = table.concat(PRINTED, ' | ')\n" + check)
+
+    def test_the_lines_are_the_labels_the_screen_has_under_the_games_captions(self):
+        self.read("", """
+        assert(PRINTED[1] == 'score\\tSeoul and Beijing\\t40' and PRINTED[2] == 'score\\tCombat Kills\\t12', all)
+        assert(PRINTED[3] == 'score\\tSCORE\\t52', 'this screen has no Cities line and none is made up: ' .. all)
+        assert(all:find('domination\\t\\t4 Players', 1, true), all)
+        """)
+
+    def test_a_hidden_box_and_a_hidden_number_are_not_read(self):
+        self.read("HIDDEN.TimeStack = true; HIDDEN.VotesNeeded = true; HIDDEN.TechBox = true; TEXT.SpaceInfo = 'stale'", """
+        assert(not all:find('score', 1, true), 'a game without the Time victory hides the score: ' .. all)
+        assert(not all:find('votes_needed', 1, true) and all:find('votes_have\\t\\t2', 1, true), all)
+        assert(not all:find('science', 1, true), all)
+        """)
+
+    def test_the_diplomatic_details_are_filled_in_where_the_screen_has_them(self):
+        self.read("function PopulateDiploScreen() TEXT.TotalDiploVotes = 'Total Available Diplomatic Votes: 9' end", """
+        assert(all:find('diplomatic\\t\\tTotal Available Diplomatic Votes: 9', 1, true), all)
+        """)
+
+    def test_a_screen_without_a_diplomatic_details_page_is_read_without_it(self):
+        self.read("", "assert(all:find('votes_needed\\t\\t5', 1, true) and not all:find('Total Available', 1, true), all)")

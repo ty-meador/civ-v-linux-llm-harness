@@ -22,7 +22,7 @@ VIEWS: dict[str, tuple[str, ...]] = {
     "empire": (DEFAULT, "demographics"),
     "notifications": (DEFAULT,),
     "screen": ("tech_tree", "religion", "culture", "culture_works", "great_people", "domination", "spaceship",
-               "wonders", "intrigue", "trade_routes", "deals", "scenario"),
+               "wonders", "intrigue", "trade_routes", "deals", "scenario", "victory"),
     "league": (DEFAULT,),
     "spies": (DEFAULT,),
     "units": (DEFAULT, "actions"),
