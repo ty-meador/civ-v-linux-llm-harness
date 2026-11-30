@@ -380,6 +380,53 @@ class UnitedNationsVotesOfEveryCivilizationTests(unittest.TestCase):
         """)
 
 
+CULTURE_WORLD = """
+GameDefines = { MAX_MAJOR_CIVS = 3 }
+GameInfo.Victories = { VICTORY_CULTURAL = { ID = 1 }, VICTORY_SPACE_RACE = { ID = 2 }, VICTORY_DIPLOMATIC = { ID = 3 },
+                       VICTORY_DOMINATION = { ID = 4 }, VICTORY_TIME = { ID = 5 } }
+GameInfo.Projects = { PROJECT_UTOPIA_PROJECT = { ID = 7, CultureBranchesRequired = 5 } }
+PreGame = { IsVictory = function(id) return id == 1 end }
+BRANCHES, UTOPIA = { [0] = 2, [1] = 4, [2] = 1 }, {}
+local function civ(i, name)
+  return { IsAlive = function() return true end, IsEverAlive = function() return true end,
+           IsMinorCiv = function() return false end, GetTeam = function() return i end,
+           GetCivilizationShortDescription = function() return name end,
+           GetNumPolicyBranchesFinished = function() return BRANCHES[i] end }
+end
+Players = { [0] = civ(0, 'Tonga'), [1] = civ(1, 'Samoa'), [2] = civ(2, 'Tahiti') }
+Teams = {}
+for i = 0, 2 do
+  Teams[i] = { IsHasMet = function(_, other) return other ~= 2 end,
+               GetProjectCount = function(_, project) return project == 7 and UTOPIA[i] and 1 or 0 end }
+end
+function progress() return H.victory_progress(0) end
+"""
+
+
+class CultureVictoryBeforeTourismTests(unittest.TestCase):
+    """Before Brave New World the screen's Culture page counts finished policy branches (Paradise Found is won so)."""
+    run_lua = support.LuaRuntimeTests.run_lua
+
+    def setUp(self):
+        support.LuaRuntimeTests.setUp(self)
+
+    def test_every_civilization_has_its_finished_branches_of_the_number_the_page_has_slots_for(self):
+        self.run_lua(BASE_GAME + CULTURE_WORLD + """
+        local p = progress()
+        assert(p.civs[1].policy_branches_finished == 2 and p.civs[2].policy_branches_finished == 4, H.json(p.civs))
+        assert(p.civs[3].civ == 'an unmet civilization' and p.civs[3].policy_branches_finished == 1, H.json(p.civs[3]))
+        assert(p.needs.policy_branches == 5 and p.needs.culture:find('screen.culture', 1, true), H.json(p.needs))
+        assert(p.civs[1].influential_on == nil and p.civs[1].utopia_project_built == nil, H.json(p.civs[1]))
+        """)
+
+    def test_the_utopia_project_is_told_where_it_is_built(self):
+        self.run_lua(GODS_AND_KINGS + CULTURE_WORLD + """
+        UTOPIA[1] = true
+        local p = progress()
+        assert(p.civs[2].utopia_project_built == true and p.civs[1].utopia_project_built == nil, H.json(p.civs))
+        """)
+
+
 class ScenarioScreensLuaTests(unittest.TestCase):
     """The runtime says which Lua states a scenario's own screens live in (scenario.lua); the client reads them."""
     run_lua = support.LuaRuntimeTests.run_lua

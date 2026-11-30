@@ -140,10 +140,21 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     Fall of Rome (its screen shows one line, the capitals: no victory type is on and it hides the score), and
     stock Brave New World games, where the first reads failed twice: that screen has no Diplomatic details page
     to fill in, and it prints a line of its own while it fills in.
-  - **Not done:** the Culture victory of the older rule sets (social policies, the Utopia Project) in
-    `victory_progress`: no scenario of the game has that victory on. The details pages behind the screen's front
-    page are not read off the screen (their rows have no name to look them up by); the table has what they
-    list. The score on the overview (`score_breakdown`) still names its lines `techs` and `future_tech` in a
+  - **The Culture victory before Brave New World** (runtime v360). There it goes by social policy branches, and
+    Paradise Found is won by it (the commit before this one said no scenario has that victory on: wrong, the
+    manifests of its four sides say so). The table has `policy_branches_finished` for every civilization, an
+    unmet one too, and `utopia_project_built` where the Project stands, as the screen's Culture page shows them,
+    with `needs.policy_branches`, the number of slots that page gives each civilization. What the victory takes
+    is the screen's own sentence (`screen.culture`). Seen live in Paradise Found as Hiva: "Unknown has completed
+    0 of 3 Social Policy Branches.", and three branches a civilization.
+  - **A model on a side of the older rule sets, for the first time** (the user, 2026-11-29: "use Sonnet on medium
+    for testing if you must"). One instance of ten turns, Sonnet 5.5 on medium as Austria in Into the
+    Renaissance, with the scenario's texts: ten turns played in 135 seconds, a second city founded, three
+    policies adopted, 58 tool calls of which three were refused, each by the game's own rule (a city too near
+    another, units that still had moves, a unit that cannot fortify). No read and no order failed. It is a test
+    of the harness on that rule set and nothing about how well the model plays.
+  - **Not done:** the details pages behind the screen's front page are not read off the screen (their rows have
+    no name to look them up by); the table has what they list. The score on the overview (`score_breakdown`) still names its lines `techs` and `future_tech` in a
     scenario that renames them. No model has played a side of the older rule sets. Many places still rely on a
     call's absence being caught where they stand: the sweep found none that fails, and they are not all
     rewritten to ask `has`.

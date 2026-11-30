@@ -317,7 +317,8 @@ The same briefing, the one that opens an instance, carries `victory_progress`: w
 toward each victory this game can be won by, as the game's own screens show it this turn. `civs` has a row for
 you (first, `you`) and one for every other civilization, with a column only for a victory that is allowed:
 `own_capital` (`held` or `lost`) and `original_capitals_held` (Domination), `apollo` and `spaceship_parts`
-(Science), `influential_on` and `influential_needed` (Culture), `delegates` once there is a World Congress
+(Science), `influential_on` and `influential_needed` (Culture; before Brave New World
+`policy_branches_finished`, and `utopia_project_built` once it is), `delegates` once there is a World Congress
 (Diplomatic; before Brave New World `votes`, what the screen counts for it in a United Nations vote), `score`
 where the Time victory is on; a civilization that is gone has `destroyed` and nothing else. `needs` says what
 each victory takes: `spaceship_parts`, `delegates`, `turns_until_world_leader_vote` once the United Nations sits,

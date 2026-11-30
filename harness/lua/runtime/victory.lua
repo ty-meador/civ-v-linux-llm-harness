@@ -320,7 +320,8 @@ end
 --   domination  the Victory Progress screen's capitals: who still holds their own, how many original capitals each
 --               holds (an unmet player's too: "an unmet player controls their capital")
 --   science     its space race list: Apollo and the parts in the ship, every civilization, an unmet one unnamed
---   culture     the Culture Overview's victory tab: influential on how many of how many; met civilizations only
+--   culture     the Culture Overview's victory tab: influential on how many of how many; met civilizations only.
+--               Before Brave New World the screen's own Culture page: the social policy branches each has finished
 --   diplomatic  the World Congress's member column (delegates, an unmet member unnamed) and the Victory Progress
 --               screen's delegates needed and turns until the World Leader vote; before Brave New World the votes
 --               the screen counts for each civilization in a United Nations vote
@@ -398,7 +399,24 @@ function H.victory_progress(pid)
     end)
   end
 
-  -- Before Brave New World a Culture victory is won by social policies; that progress is not read here yet.
+  -- Before Brave New World the Culture victory goes by social policy branches. The screen's Culture page gives every
+  -- civilization, an unmet one too, as many slots as the Utopia Project takes branches, lights one for each branch
+  -- finished, and lights the Project where it is built. What the victory takes is left to the screen's own words:
+  -- Paradise Found is won by its policies alone.
+  if allowed("VICTORY_CULTURAL") and not has("tourism") then
+    local utopia = GameInfo.Projects.PROJECT_UTOPIA_PROJECT
+    for i, row in pairs(by_player) do
+      local q = Players[i]
+      if q:IsAlive() then
+        row.policy_branches_finished = q:GetNumPolicyBranchesFinished()
+        if Teams[q:GetTeam()]:GetProjectCount(utopia.ID) > 0 then row.utopia_project_built = true end
+      end
+    end
+    out.needs.policy_branches = utopia.CultureBranchesRequired
+    out.needs.culture = "social policy branches finished (policy_branches_finished, of policy_branches), as the "
+      .. "Victory Progress screen words it (screen.culture)"
+  end
+
   if allowed("VICTORY_CULTURAL") and has("tourism") then
     pcall(function()
       local cv = H.culture_overview(pid)
