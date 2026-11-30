@@ -14,6 +14,22 @@ Two counters, on purpose (GitLab #26):
 
 Dates are the day the change was committed; "live tNNN" is the game turn it was checked on.
 
+## Unreleased
+
+- **The score on the overview is the game's own lines** (runtime v361; left open in 2.20.1). `score_breakdown`
+  named its lines itself (`cities`, `techs`, `future_tech`, ...), and a scenario keeps its points in lines it
+  renames: Into the Renaissance's points stood under `future_tech`, and the four scenario lines of Brave New
+  World were not there at all. It is now `{total, lines}`, each line the sentence of the diplomacy list's score
+  tooltip ("53 from Cities"), with a line where the game has the words for it, which is the tooltip's own rule
+  for a scenario's lines and leaves out the lines an older rule set does not have. A line worth nothing is left
+  out, as before. **A changed reply:** the keys `cities`, `population`, `land`, `wonders`, `great_works`,
+  `techs`, `future_tech`, `policies`, `religion` are gone from `score_breakdown`. Also: a game option a rule set
+  does not have was read as option 0 there. Seen live at the start of five games (a stock game: eight lines, 815
+  points); the kept saves have no scenario points yet, so the renamed lines were read from the game's texts
+  there: "from Special Scenario VP (Holy City Control, Holy Roman Election)" in Into the Renaissance, "from
+  Treasures", "for Discovering China", "for Faith Earned" and "for Gold Earned" in the New World Deluxe, which
+  has no words for a fourth scenario line.
+
 ## 2.20.1 -- The base game's and Gods & Kings' rules, every scenario hosted, the Victory Progress screen read (2026-11-29)
 
 Runtime v360 (v349 in 2.20.0), 9 tools, 2887 tests. Nine of the game's twelve scenarios run on the base game's

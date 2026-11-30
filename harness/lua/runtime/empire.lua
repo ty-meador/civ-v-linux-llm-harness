@@ -757,30 +757,39 @@ function H.player_summary(pid)
   }
 end
 
+-- The score tooltip of the diplomacy list (diplolist.lua): this seat's score line by line, each line the game's own
+-- sentence ("53 from Cities"). A scenario renames the lines it keeps its points in ("0 from Special Scenario" in
+-- Into the Renaissance, where the stock game says Future Technology), so no line is named here. The tooltip has a
+-- line where the game has the words for it: the older rule sets have none for policies, great works and religion,
+-- and the four scenario lines exist only where a scenario names them (the tooltip asks Locale.HasTextKey itself).
+-- A line worth nothing is left out.
+local SCORE_LINES = {   -- the end of the line's text key, the player's call, the game option that takes the line away
+  { "CITIES", "GetScoreFromCities" }, { "POPULATION", "GetScoreFromPopulation" }, { "LAND", "GetScoreFromLand" },
+  { "WONDERS", "GetScoreFromWonders" }, { "TECH", "GetScoreFromTechs", "GAMEOPTION_NO_SCIENCE" },
+  { "FUTURE_TECH", "GetScoreFromFutureTech", "GAMEOPTION_NO_SCIENCE" },
+  { "POLICIES", "GetScoreFromPolicies", "GAMEOPTION_NO_POLICIES" }, { "GREAT_WORKS", "GetScoreFromGreatWorks" },
+  { "RELIGION", "GetScoreFromReligion", "GAMEOPTION_NO_RELIGION" }, { "SCENARIO1", "GetScoreFromScenario1" },
+  { "SCENARIO2", "GetScoreFromScenario2" }, { "SCENARIO3", "GetScoreFromScenario3" },
+  { "SCENARIO4", "GetScoreFromScenario4" },
+}
+
+local function option_is_on(name)
+  -- A rule set without the option has no number for it, and the game reads a missing number as option 0.
+  local option = GameOptionTypes[name]
+  return option ~= nil and Game.IsOption(option)
+end
+
 function H.score_breakdown(pid)
   local p = Players[pid]
   if not p then return nil end
-  local function n(fn)
-    local ok, v = pcall(fn)
-    if ok and type(v) == "number" and v ~= 0 then return v end
-  end
-  local out = {
-    total = p:GetScore(),
-    cities = n(function() return p:GetScoreFromCities() end),
-    population = n(function() return p:GetScoreFromPopulation() end),
-    land = n(function() return p:GetScoreFromLand() end),
-    wonders = n(function() return p:GetScoreFromWonders() end),
-    great_works = n(function() return p:GetScoreFromGreatWorks() end),
-  }
-  if not (Game.IsOption and GameOptionTypes and Game.IsOption(GameOptionTypes.GAMEOPTION_NO_SCIENCE)) then
-    out.techs = n(function() return p:GetScoreFromTechs() end)
-    out.future_tech = n(function() return p:GetScoreFromFutureTech() end)
-  end
-  if not (Game.IsOption and GameOptionTypes and Game.IsOption(GameOptionTypes.GAMEOPTION_NO_POLICIES)) then
-    out.policies = n(function() return p:GetScoreFromPolicies() end)
-  end
-  if not (Game.IsOption and GameOptionTypes and Game.IsOption(GameOptionTypes.GAMEOPTION_NO_RELIGION)) then
-    out.religion = n(function() return p:GetScoreFromReligion() end)
+  local out = { total = p:GetScore(), lines = {} }
+  for _, line in ipairs(SCORE_LINES) do
+    local key, call, taken_away_by = "TXT_KEY_DIPLO_MY_SCORE_" .. line[1], line[2], line[3]
+    if Locale.HasTextKey(key) and not (taken_away_by and option_is_on(taken_away_by)) then
+      local points = p[call](p)
+      -- One line each: Into the Renaissance breaks its line in two ("... VP[NEWLINE]   (Holy City Control, ...)").
+      if points ~= 0 then out.lines[#out.lines + 1] = Locale.ConvertTextKey(key, points):gsub("%[NEWLINE%]%s*", " ") end
+    end
   end
   return out
 end

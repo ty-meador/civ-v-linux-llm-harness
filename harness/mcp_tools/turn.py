@@ -336,7 +336,7 @@ def overview() -> str:
     The top-bar tooltips ride along: `happiness_breakdown` (with the Happiness screen's rows: by_luxury,
     cities, unhappiness tooltips, the `unhappy` tier, `penalties`), `gold_breakdown` (income vs expenses, unit
     maintenance), `science_breakdown`, `culture_breakdown`, `tourism_breakdown`, `faith_breakdown`;
-    `unit_supply` (Military Overview cap and deficit), `score_breakdown`, `golden_age_progress` /
+    `unit_supply` (Military Overview cap and deficit), `score_breakdown` (my score line by line), `golden_age_progress` /
     `golden_age_threshold`. `idle_trade_units` lists caravans and cargo ships without a route (with `in_city`
     and the nearest city to walk to: only one standing in my city can be given a route) and `idle_spies`
     unassigned spies. Every key in detail: how_to_play("overview")."""

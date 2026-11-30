@@ -255,8 +255,8 @@ very_unhappy / super_unhappy, and `penalties` are the red sentences on the toolt
 `gold_breakdown.expenses.unit_paid` / `unit_free` / `unit_cost_per` is the Economic Overview
 unit-maintenance tooltip (gold per paid unit). `unit_supply` is the Military Overview header
 (cap from handicap/cities/population, remaining or deficit + production_penalty when over).
-`score_breakdown` is the diplo-list / Victory Progress score tooltip (cities, pop, land, wonders,
-techs, policies, great works, religion). `golden_age_progress` / `golden_age_threshold` are the
+`score_breakdown` {total, lines} is the diplomacy list's score tooltip, each line the game's own sentence
+("53 from Cities"; a scenario renames the lines it keeps its points in), a line worth nothing left out. `golden_age_progress` / `golden_age_threshold` are the
 meter toward the next golden age.
 trade_routes_used counts caravans/cargo ships alive, not running routes: `idle_trade_units` lists the ones sitting
 without a route (give them one with state(what="options", view="trade_routes", id) + order(to="unit", id, action="trade_route")). `trade_units_queued` is the

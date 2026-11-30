@@ -1010,19 +1010,58 @@ class InformationParityTests(unittest.TestCase):
         assert(#r.incoming==1 and r.incoming[1].from_city=='Cusco' and r.incoming[1].from_player_id==2)
         """)
 
-    def test_score_breakdown_omits_zero_buckets(self):
-        self.run_lua("""
+    SCORE_WORLD = """
         GameOptionTypes={GAMEOPTION_NO_SCIENCE=1, GAMEOPTION_NO_POLICIES=2, GAMEOPTION_NO_RELIGION=3}
-        Game.IsOption=function() return false end
+        OPTIONS={}
+        Game.IsOption=function(option) return OPTIONS[option] or false end
+        TEXTS={CITIES='from Cities', POPULATION='from Population', LAND='from Land', WONDERS='from Wonders',
+               TECH='from Technology', FUTURE_TECH='from Future Technology', POLICIES='from Policies',
+               GREAT_WORKS='from Great Works', RELIGION='from Religion'}
+        local function words(key) return TEXTS[key:gsub('TXT_KEY_DIPLO_MY_SCORE_', '')] end
+        Locale.HasTextKey=function(key) return words(key) ~= nil end
+        Locale.ConvertTextKey=function(key, points) return points .. ' ' .. words(key) end
         local p={GetScore=function() return 412 end, GetScoreFromCities=function() return 80 end,
           GetScoreFromPopulation=function() return 90 end, GetScoreFromLand=function() return 40 end,
           GetScoreFromWonders=function() return 0 end, GetScoreFromGreatWorks=function() return 8 end,
-          GetScoreFromTechs=function() return 70 end, GetScoreFromFutureTech=function() return 0 end,
-          GetScoreFromPolicies=function() return 50 end, GetScoreFromReligion=function() return 20 end}
+          GetScoreFromTechs=function() return 70 end, GetScoreFromFutureTech=function() return 30 end,
+          GetScoreFromPolicies=function() return 50 end, GetScoreFromReligion=function() return 20 end,
+          GetScoreFromScenario1=function() return 24 end, GetScoreFromScenario2=function() return 0 end}
         Players={[0]=p}
+        function lines() return table.concat(H.score_breakdown(0).lines, ' | ') end
+        """
+
+    def test_the_score_is_the_tooltips_lines_in_the_games_words_without_the_ones_worth_nothing(self):
+        self.run_lua(self.SCORE_WORLD + """
         local s=H.score_breakdown(0)
-        assert(s.total==412 and s.cities==80 and s.population==90 and s.land==40)
-        assert(s.wonders==nil and s.future_tech==nil and s.great_works==8 and s.religion==20)
+        assert(s.total==412 and s.lines[1]=='80 from Cities' and s.lines[2]=='90 from Population', lines())
+        assert(not lines():find('Wonders', 1, true), 'a line worth nothing: ' .. lines())
+        assert(lines():find('8 from Great Works | 20 from Religion', 1, true), lines())
+        assert(s.cities==nil and s.future_tech==nil, 'no line is named by the harness')
+        """)
+
+    def test_a_line_a_scenario_renames_is_read_under_its_name_and_its_own_lines_are_there(self):
+        self.run_lua(self.SCORE_WORLD + """
+        TEXTS.FUTURE_TECH='from Special Scenario VP[NEWLINE]   (Holy City Control, Holy Roman Election)'
+        assert(lines():find('30 from Special Scenario VP (Holy City Control, Holy Roman Election)', 1, true), 'on one line: ' .. lines())
+        assert(not lines():find('Future', 1, true), lines())
+        assert(not lines():find('24', 1, true), 'the game has no words for a scenario line: ' .. lines())
+        TEXTS.SCENARIO1='for Discovering China'; TEXTS.SCENARIO2='for Faith Earned'
+        assert(lines():find('24 for Discovering China', 1, true) and not lines():find('Faith', 1, true), lines())
+        """)
+
+    def test_a_rule_set_without_the_words_for_a_line_has_no_such_line(self):
+        self.run_lua(self.SCORE_WORLD + """
+        TEXTS.POLICIES, TEXTS.GREAT_WORKS, TEXTS.RELIGION = nil, nil, nil
+        assert(lines()=='80 from Cities | 90 from Population | 40 from Land | 70 from Technology | 30 from Future Technology', lines())
+        """)
+
+    def test_a_game_option_takes_its_lines_away_and_a_missing_option_takes_none(self):
+        self.run_lua(self.SCORE_WORLD + """
+        OPTIONS[1]=true
+        assert(not lines():find('Technology', 1, true) and lines():find('50 from Policies', 1, true), lines())
+        OPTIONS={[0]=true}; GameOptionTypes={}
+        assert(lines():find('70 from Technology', 1, true) and lines():find('20 from Religion', 1, true),
+               'an option the rule set does not have is not read as option 0: ' .. lines())
         """)
 
     def test_cities_wltkd_and_blockade_flags(self):
