@@ -153,6 +153,10 @@ Dates are the day the change was committed; "live tNNN" is the game turn it was 
     policies adopted, 58 tool calls of which three were refused, each by the game's own rule (a city too near
     another, units that still had moves, a unit that cannot fortify). No read and no order failed. It is a test
     of the harness on that rule set and nothing about how well the model plays.
+  - **The New World Deluxe's two texts have no word that is not the game's** (the user's pick, 2026-11-29). The
+    in-game Briefing has the same two headings as the setup screen, and its copy stood under "BRIEFING SCREEN:
+    VICTORY CONDITIONS" and "BRIEFING SCREEN: SPECIAL RULES", a prefix the harness made up. It now stands under
+    one line, `BRIEFING`, the label of the button that opens it, with its own headings untouched.
   - **Not done:** the details pages behind the screen's front page are not read off the screen (their rows have
     no name to look them up by); the table has what they list. The score on the overview (`score_breakdown`) still names its lines `techs` and `future_tech` in a
     scenario that renames them. No model has played a side of the older rule sets. Many places still rely on a

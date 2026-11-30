@@ -45,7 +45,9 @@ the table.
 - `scenario-<scenario>.md`: a scenario has no briefing. Its player is given the game's own description, victory
   conditions and special rules, and can read them at any time. Conquest of the New World Deluxe tells its
   European and its American sides different rules, so it has a file for each; both end with the text of the
-  scenario's in-game Briefing screen, which the game's own texts send the player to.
+  scenario's in-game Briefing, which the game's own texts send the player to. It stands under the one line
+  `BRIEFING`, the label of the button that opens it, with its own two headings as the game has them; no word of
+  these files is the harness's.
 
 `scripts/benchmark_run.py --benchmark <id>` plays a benchmark; `{briefing}` and `{texts}` in the player's command
 are these files.

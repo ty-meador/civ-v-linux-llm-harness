@@ -7,7 +7,8 @@ Victory goes to the highest score after 150 turns. You earn bonus VP for reachin
 SPECIAL RULES
 Treasure units are created when cities are razed or from the El Dorado and Potosi natural wonders. All cities can be razed except those in Europe and the last city of an American civ. American civilization each get to found a minor religion on the first turn after they settle their capital. These minor religions consist of a single (powerful) Pantheon Belief and are spread to each new city founded. See the BRIEFING screen for full details on special rules.
 
-BRIEFING SCREEN: VICTORY CONDITIONS
+BRIEFING
+VICTORY CONDITIONS
 Victory goes to the highest score after 150 turns. And powers can earn bonus VP for reaching China with an exploring Great Admiral.
 
 Americans earn 1 victory point for every 2 Faith from:
@@ -23,5 +24,5 @@ Europeans earn 1 victory point for every 12 Gold from:
 - Gold from reaching China with a Nau.
 - Gold from Spain's Unique Ability
 
-BRIEFING SCREEN: SPECIAL RULES
+SPECIAL RULES
 Units at sea are afflicted with Scurvy, a "promotion". Build the Navigation School national wonder to combat this malady. European powers may not declare war on one another until one of them researches the Piracy technology. Treasure units are created when cities are razed or from the El Dorado and Potosi natural wonders (if they exist on this map). All cities can be razed except those in Europe and the last city of an American civ. All naval units have a -1 Sight penalty except Great Admirals (who have +2 Sight). Points toward Great Admiral generation are received automatically each turn and through feats of exploration. Information on both European and American religions can be found by mousing over the Faith information on the info bar at the top of the screen.
