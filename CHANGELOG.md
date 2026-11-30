@@ -14,7 +14,21 @@ Two counters, on purpose (GitLab #26):
 
 Dates are the day the change was committed; "live tNNN" is the game turn it was checked on.
 
-## Unreleased
+## 2.20.1 -- The base game's and Gods & Kings' rules, every scenario hosted, the Victory Progress screen read (2026-11-29)
+
+Runtime v360 (v349 in 2.20.0), 9 tools, 2887 tests. Nine of the game's twelve scenarios run on the base game's
+rules or on Gods & Kings', and the harness could not read such a game: one read took the game process down. It
+now asks the game which rule set it runs on, in one place, leaves a system the game does not have out of every
+read and refuses that system's own reads and orders with the reason. All twelve scenarios are hosted, 73 sides
+with a starting save each. What a scenario keeps on screens of its own is read word for word: its status line on
+every turn, its screens, its question, and the Victory Progress screen, where a scenario renames the score lines
+it keeps its points in. Before Brave New World the Diplomatic victory is a United Nations vote and the Culture
+victory goes by social policy branches; both are read and the vote can be cast. For the benchmark: a benchmark
+is a starting save and what is asked on it, a whole game is stopped at turn 700, and a benchmark ranked in two
+groups is reported in two tables. One model instance has played ten turns on an older rule set, as a test of the
+harness; no whole scenario side has been played by a model, and no game has reached a United Nations vote of
+its own.
+
 
 - **A scenario's starting saves by one command, and twenty-two more of them** (GitLab #200, #210; the user,
   2026-11-28: "Lets work on the scenario starting saves"). `scripts/benchmark_scenario.py --host SCENARIO` starts

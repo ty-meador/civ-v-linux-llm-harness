@@ -349,6 +349,16 @@ With it every stage of the token-accounting plan is built; no issue is open.
 
 First thoughts on CivBench (arXiv 2604.07733): `docs/CIVBENCH.md`. Decided 2026-11-13: no Vox Populi, a benchmark of our own; the sketch is `docs/BENCHMARK.md`. #189 (spectator) is off the 2.15.0 milestone.
 
+**The older rule sets, the scenarios' starting saves and the Victory Progress screen are released as `v2.20.1`
+(2026-11-29, runtime v360, 2887 tests)**: the harness reads and plays a game on the base game's rules and on Gods
+& Kings' (one place knows the rule set, `harness/lua/runtime/rules.lua`; a system a game does not have is left
+out of a read and its own reads and orders refuse); all twelve scenarios are hosted, 73 sides with a starting
+save each, 79 benchmarks in the list; a scenario's own status line, screens and question are read word for word,
+and so is the Victory Progress screen (`state(what="screen", view="victory")`), with the score lines a scenario
+renames; the United Nations vote before Brave New World; a benchmark named by its starting save and what is
+asked on it; the report's two tables for a benchmark ranked in two groups. A patch number: 2.21.0 stays the
+pilot's. Not in it: a model's run of a whole scenario side, and a United Nations vote reached in a game.
+
 **Where every civilization stands toward every victory, a map kept as data and a run's recording are released as
 `v2.20.0` (2026-11-26, runtime v349, 2769 tests)**: the briefing that opens an instance carries `victory_progress`
 (every civilization's row toward each victory the game allows, an unmet one without its name); a map read plot
